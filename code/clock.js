@@ -74,8 +74,8 @@
                 const isCountdown = state.targetTimestamp !== null;
 
                 // Date & Day
-                dateDisplay.textContent = `${pad2(now.getDate())} . ${pad2(now.getMonth() + 1)} . ${now.getFullYear()}`;
-                dayDisplay.textContent = DAYS[now.getDay()];
+                setDigit(dateDisplay, `${pad2(now.getDate())} . ${pad2(now.getMonth() + 1)} . ${now.getFullYear()}`);
+                setDigit(dayDisplay, DAYS[now.getDay()]);
 
                 if (isCountdown) {
                     const diffMs = Math.max(0, state.targetTimestamp - nowMs);
@@ -97,9 +97,9 @@
                     clockDisplay.classList.add('is-countdown');
 
                     if (statusTextEl) {
-                        statusTextEl.textContent = isFinished
+                        setDigit(statusTextEl, isFinished
                             ? 'TARGET REACHED'
-                            : `COUNTDOWN · ${formatTargetBadge(state.targetTimestamp, state.is24Hour)}`;
+                            : `COUNTDOWN · ${formatTargetBadge(state.targetTimestamp, state.is24Hour)}`);
                     }
                     if (statusDotEl) {
                         statusDotEl.classList.toggle('active', !isFinished);
@@ -131,7 +131,7 @@
                     realTimeEl.classList.add('hidden');
                     clockDisplay.classList.remove('finished', 'is-countdown');
 
-                    if (statusTextEl) statusTextEl.textContent = 'LIVE CHRONOMETER';
+                    if (statusTextEl) setDigit(statusTextEl, 'LIVE CHRONOMETER');
                     if (statusDotEl) statusDotEl.classList.remove('active', 'alert');
                     if (progressTrack) progressTrack.classList.add('hidden');
                 }

@@ -23,7 +23,7 @@
     -ms-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
 }
 
 html, body {
@@ -49,7 +49,7 @@ body {
     width: 100%;
     height: 100vh;
     height: 100dvh;
-    background: radial-gradient(ellipse 65% 48% at 50% 48%, var(--accent-glow) 0%, rgba(0, 0, 0, 0) 72%), var(--bg);
+    background: var(--bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -207,7 +207,8 @@ body {
 }
 
 .clock span {
-    font-size: clamp(5rem, 26vw, 17rem);
+    font-family: 'Azeret Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: clamp(4.6rem, 24vw, 16rem);
     font-weight: 800;
     color: var(--accent);
     line-height: 1;
@@ -215,19 +216,31 @@ body {
     padding-bottom: 6vh;
     font-variant-numeric: tabular-nums;
     transition: color 0.3s ease;
-    will-change: transform, opacity;
+    will-change: transform, opacity, filter;
 }
 
-.clock span.tick {
-    animation: digitTick 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+.clock span.tick,
+.status-text.tick,
+.date.tick,
+.day.tick {
+    animation: digitTick 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes digitTick {
-    0% { opacity: 0.65; transform: translateY(4px) scale(0.985); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
+    0% {
+        opacity: 0.45;
+        transform: translateY(7px) scale(0.97);
+        filter: blur(3px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
 }
 
 .clock span::after {
+    font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
     font-size: clamp(0.85rem, 1.9vw, 1.75rem);
     font-weight: 700;
     position: absolute;
@@ -235,7 +248,7 @@ body {
     left: 50%;
     transform: translateX(-50%);
     color: var(--accent-dim);
-    letter-spacing: 0.18em;
+    letter-spacing: 0.2em;
     white-space: nowrap;
 }
 
