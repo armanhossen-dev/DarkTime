@@ -8,40 +8,47 @@
     }
 
     function setDigit(el, value) {
-        if (el.textContent === value) return;
+        if (!el || el.textContent === value) return;
         el.textContent = value;
         el.classList.remove('tick');
         void el.offsetWidth;
         el.classList.add('tick');
     }
 
+    function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const full = clean.length === 3
+            ? clean.split('').map((c) => c + c).join('')
+            : clean;
+        const num = parseInt(full, 16);
+        if (Number.isNaN(num)) return `rgba(255, 255, 255, ${alpha})`;
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
     function formatClockTime(date, is24Hour) {
         const h24 = date.getHours();
         const m = pad2(date.getMinutes());
         const s = pad2(date.getSeconds());
-        if (is24Hour) {
-            return `${pad2(h24)}:${m}:${s}`;
-        }
+        if (is24Hour) return `${pad2(h24)}:${m}:${s}`;
         const period = h24 >= 12 ? 'PM' : 'AM';
-        const h12 = pad2(h24 % 12 || 12);
-        return `${h12}:${m}:${s} ${period}`;
+        return `${pad2(h24 % 12 || 12)}:${m}:${s} ${period}`;
     }
 
     function formatTargetBadge(ts, is24Hour) {
         const d = new Date(ts);
         const m = pad2(d.getMinutes());
-        if (is24Hour) {
-            return `${pad2(d.getHours())}:${m}`;
-        }
+        if (is24Hour) return `${pad2(d.getHours())}:${m}`;
         const period = d.getHours() >= 12 ? 'PM' : 'AM';
-        const h12 = d.getHours() % 12 || 12;
-        return `${pad2(h12)}:${m} ${period}`;
+        return `${pad2(d.getHours() % 12 || 12)}:${m} ${period}`;
     }
 
     window.DarkTime = window.DarkTime || {};
     window.DarkTime.Clock = {
         init() {
-            const { Store, ACCENTS, Audio } = window.DarkTime;
+            const { Store, FONTS, Audio } = window.DarkTime;
 
             const clockDisplay = document.getElementById('clockDisplay');
             const hrEl = document.getElementById('hr');
@@ -50,21 +57,20 @@
             const dateDisplay = document.getElementById('dateDisplay');
             const dayDisplay = document.getElementById('dayDisplay');
             const realTimeEl = document.getElementById('realTime');
-            const statusTextEl = document.getElementById('statusText');
-            const statusDotEl = document.getElementById('statusDot');
-            const formatBtn = document.getElementById('formatToggleBtn');
+            const statusTextEl = document.getElementById('sidebarStatusText');
+            const statusDotEl = document.getElementById('sidebarStatusDot');
             const progressTrack = document.getElementById('horizonTrack');
             const progressFill = document.getElementById('horizonFill');
+            const resetCountdownSidebarBtn = document.getElementById('resetCountdownSidebarBtn');
 
             function applyTheme(state) {
-                const palette = ACCENTS[state.accent] || ACCENTS.white;
                 const root = document.documentElement.style;
-                root.setProperty('--accent', palette.hex);
-                root.setProperty('--accent-dim', palette.dim);
-                root.setProperty('--accent-glow', palette.glow);
-                if (formatBtn) {
-                    formatBtn.textContent = state.is24Hour ? '24H' : '12H';
-                }
+                root.setProperty('--bg', state.bgHex);
+                root.setProperty('--accent', state.accentHex);
+                root.setProperty('--accent-dim', hexToRgba(state.accentHex, 0.45));
+                root.setProperty('--accent-glow', hexToRgba(state.accentHex, 0.16));
+                const fontObj = FONTS[state.fontId] || FONTS.azeret;
+                root.setProperty('--clock-font', fontObj.family);
             }
 
             function render() {
@@ -73,9 +79,12 @@
                 const nowMs = now.getTime();
                 const isCountdown = state.targetTimestamp !== null;
 
-                // Date & Day
                 setDigit(dateDisplay, `${pad2(now.getDate())} . ${pad2(now.getMonth() + 1)} . ${now.getFullYear()}`);
                 setDigit(dayDisplay, DAYS[now.getDay()]);
+
+                if (resetCountdownSidebarBtn) {
+                    resetCountdownSidebarBtn.classList.toggle('hidden', !isCountdown);
+                }
 
                 if (isCountdown) {
                     const diffMs = Math.max(0, state.targetTimestamp - nowMs);
@@ -94,7 +103,6 @@
 
                     const isFinished = diffMs === 0;
                     clockDisplay.classList.toggle('finished', isFinished);
-                    clockDisplay.classList.add('is-countdown');
 
                     if (statusTextEl) {
                         setDigit(statusTextEl, isFinished
@@ -106,7 +114,6 @@
                         statusDotEl.classList.toggle('alert', isFinished);
                     }
 
-                    // Horizon progress bar
                     if (progressTrack && progressFill) {
                         progressTrack.classList.remove('hidden');
                         const totalSpan = Math.max(1000, state.targetTimestamp - (state.startTimestamp || nowMs));
@@ -129,7 +136,7 @@
                     hrEl.setAttribute('data-ampm', state.is24Hour ? '24H' : period);
 
                     realTimeEl.classList.add('hidden');
-                    clockDisplay.classList.remove('finished', 'is-countdown');
+                    clockDisplay.classList.remove('finished');
 
                     if (statusTextEl) setDigit(statusTextEl, 'LIVE CHRONOMETER');
                     if (statusDotEl) statusDotEl.classList.remove('active', 'alert');

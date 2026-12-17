@@ -5,15 +5,34 @@
         TARGET_TS: 'darktime_countdown_target_ts',
         START_TS: 'darktime_countdown_start_ts',
         FORMAT_24H: 'darktime_format_24h',
-        ACCENT: 'darktime_accent',
+        ACCENT: 'darktime_accent_hex',
+        BG: 'darktime_bg_hex',
+        FONT: 'darktime_font_id',
         VISITED: 'darktime_visited_v6'
     };
 
-    const ACCENTS = {
-        white: { label: 'Pure White', hex: '#ffffff', dim: 'rgba(255, 255, 255, 0.42)', glow: 'rgba(255, 255, 255, 0.14)' },
-        amber: { label: 'Lab Amber', hex: '#ffb000', dim: 'rgba(255, 176, 0, 0.5)', glow: 'rgba(255, 176, 0, 0.16)' },
-        mint: { label: 'Phosphor Mint', hex: '#00ff9d', dim: 'rgba(0, 255, 157, 0.48)', glow: 'rgba(0, 255, 157, 0.16)' },
-        ice: { label: 'Cryo Cyan', hex: '#7dd3fc', dim: 'rgba(125, 211, 252, 0.5)', glow: 'rgba(125, 211, 252, 0.16)' }
+    const ACCENT_PRESETS = [
+        { id: 'white', label: 'Pure White', hex: '#ffffff' },
+        { id: 'amber', label: 'Lab Amber', hex: '#ffb000' },
+        { id: 'mint', label: 'Phosphor Mint', hex: '#00ff9d' },
+        { id: 'ice', label: 'Cryo Cyan', hex: '#7dd3fc' },
+        { id: 'coral', label: 'Signal Coral', hex: '#ff5c5c' }
+    ];
+
+    const BG_PRESETS = [
+        { id: 'oled', label: 'OLED Black', hex: '#000000' },
+        { id: 'obsidian', label: 'Obsidian', hex: '#0a0a0e' },
+        { id: 'charcoal', label: 'Charcoal', hex: '#141419' },
+        { id: 'navy', label: 'Deep Navy', hex: '#070b14' },
+        { id: 'forest', label: 'Forest Night', hex: '#06110c' }
+    ];
+
+    const FONTS = {
+        azeret: { label: 'Azeret Mono', family: "'Azeret Mono', ui-monospace, monospace" },
+        jetbrains: { label: 'JetBrains Mono', family: "'JetBrains Mono', ui-monospace, monospace" },
+        ibm: { label: 'IBM Plex Mono', family: "'IBM Plex Mono', ui-monospace, monospace" },
+        space: { label: 'Space Grotesk', family: "'Space Grotesk', ui-sans-serif, sans-serif" },
+        syne: { label: 'Syne', family: "'Syne', ui-sans-serif, sans-serif" }
     };
 
     function readStorage(key, fallback = null) {
@@ -33,7 +52,7 @@
                 localStorage.setItem(key, String(value));
             }
         } catch {
-            // Ignore storage errors in restricted environments
+            // Ignore storage errors
         }
     }
 
@@ -44,33 +63,32 @@
         return Number.isFinite(n) ? n : null;
     }
 
-    // Migrate legacy key if present
     const legacyTarget = loadNumber('reverse_countdown_target_ts');
     if (legacyTarget !== null && loadNumber(STORAGE_KEYS.TARGET_TS) === null) {
         writeStorage(STORAGE_KEYS.TARGET_TS, legacyTarget);
         writeStorage('reverse_countdown_target_ts', null);
     }
 
+    const savedFont = readStorage(STORAGE_KEYS.FONT, 'azeret');
     const state = {
         targetTimestamp: loadNumber(STORAGE_KEYS.TARGET_TS),
         startTimestamp: loadNumber(STORAGE_KEYS.START_TS),
         is24Hour: readStorage(STORAGE_KEYS.FORMAT_24H) === 'true',
-        accent: ACCENTS[readStorage(STORAGE_KEYS.ACCENT)] ? readStorage(STORAGE_KEYS.ACCENT) : 'white',
+        accentHex: readStorage(STORAGE_KEYS.ACCENT, '#ffffff'),
+        bgHex: readStorage(STORAGE_KEYS.BG, '#000000'),
+        fontId: FONTS[savedFont] ? savedFont : 'azeret',
         finishedChimePlayed: false
     };
 
     const listeners = new Set();
-
-    function notify() {
-        listeners.forEach((fn) => fn(state));
-    }
+    const notify = () => listeners.forEach((fn) => fn(state));
 
     window.DarkTime = window.DarkTime || {};
-    window.DarkTime.ACCENTS = ACCENTS;
+    window.DarkTime.ACCENT_PRESETS = ACCENT_PRESETS;
+    window.DarkTime.BG_PRESETS = BG_PRESETS;
+    window.DarkTime.FONTS = FONTS;
     window.DarkTime.Store = {
-        getState() {
-            return state;
-        },
+        getState: () => state,
         subscribe(fn) {
             listeners.add(fn);
             return () => listeners.delete(fn);
@@ -86,26 +104,34 @@
         clearCountdown() {
             this.setCountdown(null);
         },
-        toggle24Hour() {
-            state.is24Hour = !state.is24Hour;
+        set24Hour(is24) {
+            state.is24Hour = Boolean(is24);
             writeStorage(STORAGE_KEYS.FORMAT_24H, state.is24Hour);
             notify();
         },
-        cycleAccent() {
-            const keys = Object.keys(ACCENTS);
-            const idx = keys.indexOf(state.accent);
-            state.accent = keys[(idx + 1) % keys.length];
-            writeStorage(STORAGE_KEYS.ACCENT, state.accent);
+        toggle24Hour() {
+            this.set24Hour(!state.is24Hour);
+        },
+        setAccent(hex) {
+            state.accentHex = hex;
+            writeStorage(STORAGE_KEYS.ACCENT, hex);
+            notify();
+        },
+        setBg(hex) {
+            state.bgHex = hex;
+            writeStorage(STORAGE_KEYS.BG, hex);
+            notify();
+        },
+        setFont(fontId) {
+            if (!FONTS[fontId]) return;
+            state.fontId = fontId;
+            writeStorage(STORAGE_KEYS.FONT, fontId);
             notify();
         },
         markChimePlayed() {
             state.finishedChimePlayed = true;
         },
-        hasVisited() {
-            return readStorage(STORAGE_KEYS.VISITED) === 'true';
-        },
-        markVisited() {
-            writeStorage(STORAGE_KEYS.VISITED, 'true');
-        }
+        hasVisited: () => readStorage(STORAGE_KEYS.VISITED) === 'true',
+        markVisited: () => writeStorage(STORAGE_KEYS.VISITED, 'true')
     };
 })();

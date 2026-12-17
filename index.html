@@ -7,41 +7,18 @@
     <link rel="stylesheet" href="style/index.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    <title>DarkTime | Precision OLED Chronometer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@600;700;800&family=IBM+Plex+Mono:wght@600;700&family=JetBrains+Mono:wght@700;800&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <title>DarkTime | Precision Chronometer</title>
 </head>
 <body>
     <main class="hero" aria-label="DarkTime Chronometer">
-        <!-- Auto-hiding Minimal Telemetry HUD -->
-        <header class="hud-bar" id="hudBar">
-            <div class="hud-status">
-                <span class="status-dot" id="statusDot" aria-hidden="true"></span>
-                <span class="status-text" id="statusText">LIVE CHRONOMETER</span>
-            </div>
-
-            <div class="hud-controls">
-                <button type="button" class="hud-btn" id="formatToggleBtn" title="Toggle 12H / 24H (M)">12H</button>
-                <button type="button" class="hud-btn hud-icon-btn" id="accentCycleBtn" title="Cycle OLED Accent (T)" aria-label="Cycle accent color">
-                    <span class="accent-swatch"></span>
-                </button>
-                <button type="button" class="hud-btn hud-btn-primary" id="setTimerBtn" title="Set Reverse Countdown (C or Right-Click)">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="13" r="8"></circle>
-                        <path d="M12 9v4l2.5 1.5"></path>
-                        <path d="M9 2h6"></path>
-                    </svg>
-                    <span>COUNTDOWN</span>
-                </button>
-                <button type="button" class="hud-btn hud-icon-btn" id="fullscreenBtn" title="Toggle Fullscreen (F or Double-Click)" aria-label="Toggle fullscreen">
-                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
-                        <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
-                        <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
-                        <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
-                    </svg>
-                </button>
-            </div>
-        </header>
+        <!-- Minimal Top-Left Settings Icon -->
+        <button type="button" class="settings-trigger" id="settingsTriggerBtn" title="Settings &amp; Countdown (Right-Click or S)" aria-label="Open settings">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.41 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+        </button>
 
         <!-- Primary Chronometer Stage -->
         <div class="container">
@@ -61,13 +38,81 @@
         <!-- Secondary Real-Time Clock (Visible in Countdown Mode) -->
         <div class="real-time hidden" id="realTime" aria-label="Current time"></div>
 
-        <!-- Razor-Thin OLED Horizon Progress Bar -->
+        <!-- Razor-Thin Horizon Progress Bar -->
         <div class="horizon-track hidden" id="horizonTrack" aria-hidden="true">
             <div class="horizon-fill" id="horizonFill"></div>
         </div>
     </main>
 
-    <!-- Precision OLED Time Picker Modal -->
+    <!-- Right-Side Settings Sidebar (Opens on Right-Click or Top-Left Icon) -->
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Settings sidebar">
+        <aside class="right-sidebar" id="rightSidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-status">
+                    <span class="status-dot" id="sidebarStatusDot" aria-hidden="true"></span>
+                    <span class="status-text" id="sidebarStatusText">LIVE CHRONOMETER</span>
+                </div>
+                <button type="button" class="sidebar-close" id="closeDrawerBtn" aria-label="Close settings">&times;</button>
+            </div>
+
+            <div class="sidebar-body">
+                <!-- Reverse Countdown Section -->
+                <section class="sidebar-section">
+                    <div class="section-label">REVERSE COUNTDOWN</div>
+                    <button type="button" class="sidebar-primary-btn" id="openPickerSidebarBtn">Set Target Time</button>
+                    <div class="preset-row">
+                        <button type="button" class="preset-chip" data-sidebar-preset="15">+15m</button>
+                        <button type="button" class="preset-chip" data-sidebar-preset="30">+30m</button>
+                        <button type="button" class="preset-chip" data-sidebar-preset="60">+1h</button>
+                        <button type="button" class="preset-chip" data-sidebar-preset="120">+2h</button>
+                    </div>
+                    <button type="button" class="sidebar-secondary-btn hidden" id="resetCountdownSidebarBtn">Return to Live Clock</button>
+                </section>
+
+                <!-- Time Format & Screen -->
+                <section class="sidebar-section">
+                    <div class="section-label">DISPLAY</div>
+                    <div class="segmented-control">
+                        <button type="button" class="seg-btn active" id="format12Btn">12H</button>
+                        <button type="button" class="seg-btn" id="format24Btn">24H</button>
+                    </div>
+                    <button type="button" class="sidebar-secondary-btn" id="fullscreenSidebarBtn">Toggle Fullscreen</button>
+                </section>
+
+                <!-- Text / Accent Color Selection -->
+                <section class="sidebar-section">
+                    <div class="section-label">TEXT COLOR</div>
+                    <div class="swatch-row">
+                        <div class="swatch-list" id="accentSwatches"></div>
+                        <label class="custom-color-label" title="Custom text color">
+                            <input type="color" id="customAccentInput" value="#ffffff" aria-label="Custom text color">
+                            <span>+</span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- Background Color Selection -->
+                <section class="sidebar-section">
+                    <div class="section-label">BACKGROUND COLOR</div>
+                    <div class="swatch-row">
+                        <div class="swatch-list" id="bgSwatches"></div>
+                        <label class="custom-color-label" title="Custom background color">
+                            <input type="color" id="customBgInput" value="#000000" aria-label="Custom background color">
+                            <span>+</span>
+                        </label>
+                    </div>
+                </section>
+
+                <!-- Font Selection -->
+                <section class="sidebar-section">
+                    <div class="section-label">CLOCK FONT</div>
+                    <div class="font-list" id="fontOptions"></div>
+                </section>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Precision Time Picker Modal -->
     <div class="modal-backdrop" id="pickerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
         <div class="picker-card" id="pickerCard">
             <div class="picker-header">
@@ -75,7 +120,6 @@
                 <span class="picker-subtitle" id="pickerSubtitle">1h 0m left</span>
             </div>
 
-            <!-- Quick Duration Presets -->
             <div class="preset-row" role="group" aria-label="Quick countdown presets">
                 <button type="button" class="preset-chip" data-preset-mins="15">+15m</button>
                 <button type="button" class="preset-chip" data-preset-mins="30">+30m</button>
@@ -83,7 +127,6 @@
                 <button type="button" class="preset-chip" data-preset-mins="120">+2h</button>
             </div>
 
-            <!-- Digital Time Display + AM/PM -->
             <div class="digital-row">
                 <div class="digital-inputs">
                     <button type="button" class="time-box active" id="hourBox" aria-label="Select hour">12</button>
@@ -97,7 +140,6 @@
                 </div>
             </div>
 
-            <!-- Analog Circular Clock Dial -->
             <div class="dial-wrapper" id="dialWrapper">
                 <div class="clock-dial" id="clockDial">
                     <div class="dial-center-dot"></div>
@@ -108,7 +150,6 @@
                 </div>
             </div>
 
-            <!-- Direct Keyboard Input View -->
             <div class="keyboard-input-wrapper hidden" id="keyboardWrapper">
                 <div class="kb-field-group">
                     <input type="number" id="kbHour" min="1" max="12" value="12" aria-label="Hour">
@@ -121,7 +162,6 @@
                 </div>
             </div>
 
-            <!-- Modal Footer Actions -->
             <div class="picker-actions">
                 <button type="button" class="icon-btn" id="toggleInputMode" title="Switch input mode" aria-label="Toggle keyboard input">
                     <svg id="keyboardIcon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
