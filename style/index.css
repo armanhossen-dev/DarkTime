@@ -103,13 +103,11 @@ body {
 
 .status-dot.active {
     background: var(--accent);
-    box-shadow: 0 0 10px var(--accent);
     animation: dotPulse 2s ease-in-out infinite;
 }
 
 .status-dot.alert {
     background: #ff4d4f;
-    box-shadow: 0 0 12px #ff4d4f;
     animation: dotPulse 0.9s ease-in-out infinite;
 }
 
@@ -402,20 +400,12 @@ body {
 .status-text.tick,
 .date.tick,
 .day.tick {
-    animation: digitTick 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: digitTick 0.18s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 @keyframes digitTick {
-    0% {
-        opacity: 0.45;
-        transform: translateY(7px) scale(0.97);
-        filter: blur(3px);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
-    }
+    0% { opacity: 0.78; }
+    100% { opacity: 1; }
 }
 
 .clock span::after {
@@ -528,7 +518,6 @@ body {
     transform-origin: left center;
     transform: scaleX(1);
     transition: transform 0.2s linear;
-    box-shadow: 0 0 12px var(--accent-glow);
 }
 
 /* =========================================================
