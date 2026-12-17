@@ -12,27 +12,23 @@
     };
 
     const ACCENT_PRESETS = [
-        { id: 'white', label: 'Pure White', hex: '#ffffff' },
-        { id: 'amber', label: 'Lab Amber', hex: '#ffb000' },
-        { id: 'mint', label: 'Phosphor Mint', hex: '#00ff9d' },
-        { id: 'ice', label: 'Cryo Cyan', hex: '#7dd3fc' },
-        { id: 'coral', label: 'Signal Coral', hex: '#ff5c5c' }
+        { id: 'white', label: 'White', hex: '#ffffff' },
+        { id: 'red', label: 'Red', hex: '#ff3b30' },
+        { id: 'orange', label: 'Orange', hex: '#ff9500' },
+        { id: 'yellow', label: 'Yellow', hex: '#ffcc00' },
+        { id: 'green', label: 'Green', hex: '#34c759' },
+        { id: 'cyan', label: 'Cyan', hex: '#32ade6' },
+        { id: 'violet', label: 'Violet', hex: '#af52de' }
     ];
 
     const BG_PRESETS = [
-        { id: 'oled', label: 'OLED Black', hex: '#000000' },
-        { id: 'obsidian', label: 'Obsidian', hex: '#0a0a0e' },
-        { id: 'charcoal', label: 'Charcoal', hex: '#141419' },
-        { id: 'navy', label: 'Deep Navy', hex: '#070b14' },
-        { id: 'forest', label: 'Forest Night', hex: '#06110c' }
+        { id: 'black', label: 'Pure Black', hex: '#000000' },
+        { id: 'charcoal', label: 'Charcoal', hex: '#121215' },
+        { id: 'midnight', label: 'Midnight', hex: '#0a101d' }
     ];
 
     const FONTS = {
-        azeret: { label: 'Azeret Mono', family: "'Azeret Mono', ui-monospace, monospace" },
-        jetbrains: { label: 'JetBrains Mono', family: "'JetBrains Mono', ui-monospace, monospace" },
-        ibm: { label: 'IBM Plex Mono', family: "'IBM Plex Mono', ui-monospace, monospace" },
-        space: { label: 'Space Grotesk', family: "'Space Grotesk', ui-sans-serif, sans-serif" },
-        syne: { label: 'Syne', family: "'Syne', ui-sans-serif, sans-serif" }
+        azeret: { label: 'Azeret Mono', family: "'Azeret Mono', ui-monospace, monospace" }
     };
 
     function readStorage(key, fallback = null) {
