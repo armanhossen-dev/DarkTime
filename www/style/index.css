@@ -1,32 +1,34 @@
-/* ===================================
-   DarkTime — Landscape Only
-   =================================== */
+/* =========================================================
+   DarkTime v6.0 — Precision OLED Chronometer
+   Industrial Utilitarian + Luxury Minimal
+   ========================================================= */
 
 :root {
-    --m3-surface: #25232a;
-    --m3-surface-high: #312e38;
-    --m3-on-surface: #e6e1e5;
-    --m3-on-surface-variant: #cac4d0;
-    --m3-primary: #d0bcff;
-    --m3-on-primary: #381e72;
-    --m3-primary-container: #4f378b;
-    --m3-on-primary-container: #eaddff;
-    --m3-outline: #938f99;
+    --bg: #000000;
+    --surface: #0b0b0e;
+    --surface-elevated: #141419;
+    --border-hairline: rgba(255, 255, 255, 0.12);
+    --border-subtle: rgba(255, 255, 255, 0.07);
+    --accent: #ffffff;
+    --accent-dim: rgba(255, 255, 255, 0.42);
+    --accent-glow: rgba(255, 255, 255, 0.14);
+    --text-muted: rgba(255, 255, 255, 0.45);
 }
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    -webkit-user-select: none; 
-    -ms-user-select: none;  
+    -webkit-user-select: none;
+    -ms-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    font-family: 'JetBrains Mono', monospace !important;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 html, body {
-    background: #000;
+    background: var(--bg);
+    color: var(--accent);
     height: 100%;
     width: 100%;
     overflow: hidden;
@@ -46,17 +48,129 @@ body {
 .hero {
     width: 100%;
     height: 100vh;
-    background: #000;
+    height: 100dvh;
+    background: var(--bg);
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
 }
 
-/* Landscape Container */
+/* =========================================================
+   Auto-Hiding Minimal Telemetry HUD
+   ========================================================= */
+.hud-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(0.85rem, 2vw, 1.4rem) clamp(1rem, 3vw, 2rem);
+    z-index: 50;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+    pointer-events: auto;
+}
+
+.hud-bar.idle {
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+}
+
+.hud-status {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.status-dot.active {
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    animation: dotPulse 2s ease-in-out infinite;
+}
+
+.status-dot.alert {
+    background: #ff4d4f;
+    box-shadow: 0 0 12px #ff4d4f;
+    animation: dotPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.hud-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.hud-btn {
+    height: 32px;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-hairline);
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.hud-btn:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.hud-icon-btn {
+    width: 32px;
+    padding: 0;
+}
+
+.hud-btn-primary {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+}
+
+.accent-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* =========================================================
+   Primary Chronometer Stage (Landscape Default)
+   ========================================================= */
 .container {
-    width: 80vw; 
-    background-color: transparent;
+    width: 84vw;
     padding: 2rem;
     display: flex;
     flex-direction: column;
@@ -64,116 +178,149 @@ body {
     justify-content: center;
 }
 
-/* Horizontal Layout */
 .clock {
     display: flex;
-    flex-direction: row; /* Force horizontal */
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 2vw; 
+    gap: 2vw;
 }
 
 .clock span {
-    font-family: 'JetBrains Mono', monospace !important;
-    font-size: clamp(5rem, 30vw, 17rem); 
+    font-size: clamp(5rem, 26vw, 17rem);
     font-weight: 800;
-    color: #ffffff;
+    color: var(--accent);
     line-height: 1;
     position: relative;
-    padding-bottom: 6vh; 
+    padding-bottom: 6vh;
     font-variant-numeric: tabular-nums;
+    transition: color 0.3s ease;
 }
 
-/* Labels below digits */
 .clock span::after {
-    font-size: clamp(1rem, 2.2vw, 2rem);
+    font-size: clamp(0.85rem, 1.9vw, 1.75rem);
+    font-weight: 700;
     position: absolute;
     bottom: 1.5vh;
     left: 50%;
     transform: translateX(-50%);
-    color: rgba(255, 255, 255, 0.4);
-    letter-spacing: 0.15em;
+    color: var(--accent-dim);
+    letter-spacing: 0.18em;
     white-space: nowrap;
 }
 
-/* Dots (Colons) - Visible in Landscape */
 .clock .dot {
-    display: block; 
+    display: block;
     font-size: clamp(5rem, 18vw, 22rem);
-    color: #ffffff;
-    opacity: 0.5;
+    color: var(--accent);
+    opacity: 0.4;
 }
 
-.datetime-wrapper {
-    margin-top: 2rem;
-    display: flex;
-    flex-direction: row; /* Force horizontal */
-    gap: 4rem;
-}
-
-.date, .day {
-    font-size: clamp(1rem, 2.5vw, 2rem);
-    color: white;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-}
-
-/* Update the existing .day class */
-.day {
-    font-size: clamp(1rem, 2.5vw, 2rem);
-    color: white;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    /* Added for line positioning */
-    position: relative; 
-    text-transform: uppercase;
-    display: inline-block; /* Ensures lines stay relative to text width */
-}
-
-/* Add these pseudo-elements to create the lines */
-.day::before,
-.day::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: clamp(12px, 3.5vw, 24px); /* Responsive line width */
-    height: 1px;
-    background: rgba(255, 255, 255, 0.15); /* Subtle line color */
-}
-
-/* Positioning the lines on either side */
-.day::before { 
-    right: calc(100% + 15px); /* Gap between text and left line */
-}
-
-.day::after { 
-    left: calc(100% + 15px);  /* Gap between text and right line */
-}
-
-
-/* Label content injection */
 #hr::after { content: 'HOURS ' attr(data-ampm); }
 #hr[data-ampm=""]::after { content: 'HOURS'; }
 #min::after { content: 'MINUTES'; }
 #sec::after { content: 'SECONDS'; }
 
-/* Landscape Mobile Adjustments */
+.clock.finished span:not(.dot) {
+    animation: finishedPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes finishedPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/* Date & Day Row */
+.datetime-wrapper {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 3.5rem;
+}
+
+.date, .day {
+    font-size: clamp(0.95rem, 2.2vw, 1.75rem);
+    color: rgba(255, 255, 255, 0.86);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.day {
+    position: relative;
+    text-transform: uppercase;
+    display: inline-block;
+    color: var(--text-muted);
+}
+
+.day::before,
+.day::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: clamp(12px, 3vw, 24px);
+    height: 1px;
+    background: var(--border-hairline);
+}
+
+.day::before { right: calc(100% + 14px); }
+.day::after { left: calc(100% + 14px); }
+
+/* Secondary Real-Time Clock in Countdown Mode */
+.real-time {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(0.75rem, 1.5vw, 1rem);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* Razor-Thin OLED Horizon Progress Bar */
+.horizon-track {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 40;
+    pointer-events: none;
+}
+
+.horizon-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: left center;
+    transform: scaleX(1);
+    transition: transform 0.2s linear;
+    box-shadow: 0 0 12px var(--accent-glow);
+}
+
+/* =========================================================
+   Responsive Scaling
+   ========================================================= */
 @media (max-width: 900px) {
     .container {
         width: 95vw;
         padding: 1.5rem 1rem;
     }
     .clock span, .clock .dot {
-        font-size: 8vw;
+        font-size: 8.5vw;
         padding-bottom: 2rem;
     }
     .datetime-wrapper {
-        margin-top: 0.5rem;
+        margin-top: 0.75rem;
         gap: 2rem;
     }
 }
 
-/* Tablet & Large Screen Landscape Scaling */
 @media (min-width: 901px) {
     .clock span, .clock .dot {
         font-size: 12vw;
@@ -186,208 +333,140 @@ body {
     }
 }
 
-/* ── NEW: 2400px+ Ultra-Wide Optimization ── */
 @media (min-width: 2400px) {
-    .container {
-        max-width: 2300px;
-    }
-        
-    .clock {
-        gap: 1vw; /* Tighter gap for massive scale */
-    }
-
+    .container { max-width: 2300px; }
+    .clock { gap: 1vw; }
     .clock span {
-        font-size: 25rem; /* Massive static size for 4K */
+        font-size: 24rem;
         padding-bottom: 80px;
     }
-
     .clock .dot {
-        font-size: 20rem;
+        font-size: 19rem;
         padding-bottom: 70px;
     }
-
     .clock span::after {
-        font-size: 1.8rem;
+        font-size: 1.7rem;
         bottom: 15px;
     }
-
-    .date, .day {
-        font-size: 2.5rem;
-    }
-    
+    .date, .day { font-size: 2.3rem; }
     .datetime-wrapper {
         margin-top: 3rem;
         gap: 6rem;
     }
 }
 
-/* ── Modern Glass Toast Notification ── */
-.toast {
-    position: fixed;
-    top: 30px;
-    right: 30px;
-    /* Glass Effect */
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    
-    padding: 1.2rem 2rem;
-    border-radius: 14px;
-    color: white;
-    font-size: 0.95rem;
-    z-index: 9999;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-    
-    /* Animation Initial State */
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-20px) scale(0.95);
-    transition: 
-        opacity 0.8s ease, 
-        transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-        visibility 0.8s;
+/* Portrait Mobile Stack */
+@media (orientation: portrait) {
+    .hud-status {
+        display: none;
+    }
+    .hud-bar {
+        justify-content: flex-end;
+    }
+    .clock {
+        flex-direction: column;
+        gap: 0;
+        width: 100%;
+    }
+    .clock .dot {
+        display: none;
+    }
+    .clock span {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        text-align: center;
+        font-size: clamp(78px, 34vw, 175px);
+        padding-bottom: clamp(12px, 3.5vw, 28px);
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    #sec {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .clock span::after {
+        position: static;
+        transform: none;
+        display: block;
+        margin-top: 2px;
+        font-size: clamp(10px, 4.2vw, 26px);
+        letter-spacing: 0.28em;
+    }
+    .datetime-wrapper {
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+        order: -1;
+    }
+    .date {
+        font-size: clamp(16px, 5vw, 32px);
+    }
+    .day {
+        font-size: clamp(15px, 6.5vw, 34px);
+    }
+    .day::before, .day::after {
+        display: none;
+    }
 }
 
-/* State triggered by JS toast.classList.add('show') */
+/* =========================================================
+   Glass Toast Notification
+   ========================================================= */
+.toast {
+    position: fixed;
+    top: 64px;
+    right: 24px;
+    background: rgba(16, 16, 20, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-hairline);
+    padding: 0.9rem 1.3rem;
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.8rem;
+    z-index: 9999;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-12px) scale(0.97);
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0, 0, 1), visibility 0.5s;
+}
+
 .toast.show {
     opacity: 1;
     visibility: visible;
     transform: translateY(0) scale(1);
 }
 
-.toast strong {
-    color: var(--white);
-    margin-right: 5px;
-    letter-spacing: 0.05em;
+.toast code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--accent);
 }
 
-/* Responsive adjustment for small screens */
 @media (max-width: 600px) {
     .toast {
-        top: 20px;
-        right: 20px;
-        left: 20px; /* Center it on mobile */
+        top: 58px;
+        right: 16px;
+        left: 16px;
         text-align: center;
-        font-size: 0.85rem;
-        padding: 1rem;
+        font-size: 0.75rem;
     }
-}
-
-
-
-
-
-
-/* Portrait specific behavior */
-@media (orientation: portrait) {
-    body.hide-ui .clock span {
-        opacity: 0.8; /* Slightly dim clock for a 'sleep' effect */
-        transition: opacity 0.8s ease;
-    }
-}
-
-
-/* ── Mobile Portrait Override ──────────────── */
-
-@media (orientation: portrait) {
-  /* Stack the clock units vertically */
-  .clock {
-    flex-direction: column;
-    gap: 0;
-    width: 100%;
-  }
-
-  /* Hide colons (dots) in portrait */
-  .clock .dot {
-    display: none;
-  }
-
-  /* Reset individual time units for vertical stack */
-  .clock span {
-    display: flex;
-    flex-direction: column; /* This forces the label UNDER the digit */
-    align-items: center;
-    width: 100%;
-    text-align: center;
-    font-size: clamp(90px, 50vw, 200px);
-    padding-bottom: clamp(14px, 4vw, 32px);
-    margin-bottom: 0px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  /* Remove border from the last unit (seconds) */
-  #sec {
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
-  }
-
-  /* Fix labels to stay under the digits */
-  .clock span::after {
-    position: static; /* Removes absolute positioning from landscape */
-    transform: none;
-    display: block;
-    margin-top: 0px;
-    font-size: clamp(11px, 6vw, 40px);
-    color: rgba(255, 255, 255, 0.4);
-    letter-spacing: 0.3em;
-  }
-
-  /* Adjust Date/Day wrapper */
-  .datetime-wrapper {
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    margin-top: 0;
-    margin-bottom: 0;
-    order: -1; /* Keeps date at the top */
-  }
-
-  .date {
-    margin-top: 10px;
-    font-size: clamp(20px, 7vw, 40px);
-  }
-
-  .day {
-    font-size: clamp(20px, 15vw, 45px);
-    color: rgba(255, 255, 255, 0.4);
-  }  
-}
-
-/* ── Reverse Countdown Additions ── */
-.real-time {
-    position: absolute;
-    bottom: 1.4rem;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: clamp(0.85rem, 1.8vw, 1.15rem);
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    color: rgba(255, 255, 255, 0.45);
-    font-variant-numeric: tabular-nums;
-    pointer-events: none;
-    white-space: nowrap;
-}
-
-.clock.finished span:not(.dot) {
-    animation: finishedPulse 1.4s ease-in-out infinite;
-}
-
-@keyframes finishedPulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
 }
 
 /* =========================================================
-   Android Material 3 Alarm Time Picker Modal
+   Precision OLED Time Picker Modal
    ========================================================= */
 .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -405,19 +484,15 @@ body {
 
 .picker-card {
     width: 100%;
-    max-width: 340px;
-    background: var(--m3-surface);
-    color: var(--m3-on-surface);
-    border-radius: 28px;
-    padding: 24px 24px 18px;
-    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
-    transform: scale(0.94);
+    max-width: 348px;
+    background: var(--surface);
+    border: 1px solid var(--border-hairline);
+    color: #ffffff;
+    border-radius: 22px;
+    padding: 22px 22px 18px;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.85);
+    transform: scale(0.95);
     transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.picker-card,
-.picker-card * {
-    font-family: system-ui, -apple-system, 'Roboto', 'Segoe UI', sans-serif !important;
 }
 
 .modal-backdrop.open .picker-card {
@@ -428,20 +503,46 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
 }
 
 .picker-title {
-    font-size: 0.78rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    color: var(--m3-on-surface-variant);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--text-muted);
 }
 
 .picker-subtitle {
+    font-size: 0.74rem;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* Quick Duration Presets */
+.preset-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.preset-chip {
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border-hairline);
+    background: var(--surface-elevated);
+    color: rgba(255, 255, 255, 0.8);
     font-size: 0.72rem;
-    color: var(--m3-primary);
-    font-weight: 500;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.preset-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(255, 255, 255, 0.06);
 }
 
 /* Digital Time Boxes + AM/PM */
@@ -449,8 +550,8 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 24px;
+    gap: 10px;
+    margin-bottom: 20px;
 }
 
 .digital-inputs {
@@ -461,69 +562,69 @@ body {
 
 .time-box {
     width: 88px;
-    height: 76px;
+    height: 72px;
     border-radius: 12px;
-    border: none;
-    background: var(--m3-surface-high);
-    color: var(--m3-on-surface);
-    font-size: 3rem;
-    font-weight: 400;
+    border: 1px solid var(--border-hairline);
+    background: var(--surface-elevated);
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 2.6rem;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .time-box.active {
-    background: var(--m3-primary-container);
-    color: var(--m3-on-primary-container);
+    border-color: var(--accent);
+    background: var(--accent-glow);
+    color: var(--accent);
 }
 
 .digital-colon {
-    font-size: 2.8rem;
-    font-weight: 400;
-    color: var(--m3-on-surface);
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--text-muted);
     line-height: 1;
-    padding-bottom: 4px;
 }
 
 .ampm-toggle {
     display: flex;
     flex-direction: column;
     width: 52px;
-    height: 76px;
+    height: 72px;
     border-radius: 10px;
     overflow: hidden;
-    border: 1px solid var(--m3-outline);
+    border: 1px solid var(--border-hairline);
 }
 
 .ampm-btn {
     flex: 1;
     border: none;
-    background: transparent;
-    color: var(--m3-on-surface-variant);
-    font-size: 0.85rem;
-    font-weight: 600;
+    background: var(--surface-elevated);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .ampm-btn + .ampm-btn {
-    border-top: 1px solid var(--m3-outline);
+    border-top: 1px solid var(--border-hairline);
 }
 
 .ampm-btn.active {
-    background: var(--m3-primary-container);
-    color: var(--m3-on-primary-container);
+    background: var(--accent);
+    color: #000000;
 }
 
 /* Circular Clock Dial */
 .dial-wrapper {
     display: flex;
     justify-content: center;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .clock-dial {
@@ -531,7 +632,8 @@ body {
     width: 256px;
     height: 256px;
     border-radius: 50%;
-    background: var(--m3-surface-high);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
     touch-action: none;
     cursor: pointer;
 }
@@ -543,7 +645,7 @@ body {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--m3-primary);
+    background: var(--accent);
     transform: translate(-50%, -50%);
     z-index: 3;
 }
@@ -554,7 +656,7 @@ body {
     left: 50%;
     width: 2px;
     height: 98px;
-    background: var(--m3-primary);
+    background: var(--accent);
     transform-origin: 50% 0%;
     transform: translate(-50%, 0) rotate(180deg);
     z-index: 2;
@@ -568,7 +670,7 @@ body {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: var(--m3-primary);
+    background: var(--accent);
     transform: translateX(-50%);
     display: flex;
     align-items: center;
@@ -580,7 +682,7 @@ body {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--m3-on-primary);
+    background: #000000;
 }
 
 .dial-numbers {
@@ -598,16 +700,16 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--m3-on-surface);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.78);
     transform: translate(-50%, -50%);
     transition: color 0.1s ease;
 }
 
 .dial-num.selected {
-    color: var(--m3-on-primary);
-    font-weight: 600;
+    color: #000000;
+    font-weight: 800;
 }
 
 /* Direct Keyboard Input Fallback */
@@ -616,7 +718,7 @@ body {
     align-items: flex-start;
     justify-content: center;
     gap: 8px;
-    margin: 12px 0 24px;
+    margin: 12px 0 22px;
 }
 
 .kb-field-group {
@@ -630,10 +732,11 @@ body {
     width: 88px;
     height: 64px;
     border-radius: 10px;
-    border: 2px solid var(--m3-outline);
-    background: var(--m3-surface-high);
-    color: var(--m3-on-surface);
+    border: 1px solid var(--border-hairline);
+    background: var(--surface-elevated);
+    color: #ffffff;
     font-size: 2rem;
+    font-weight: 800;
     text-align: center;
     outline: none;
     user-select: text;
@@ -641,19 +744,20 @@ body {
 }
 
 .kb-field-group input:focus {
-    border-color: var(--m3-primary);
+    border-color: var(--accent);
 }
 
 .kb-label {
-    font-size: 0.72rem;
-    color: var(--m3-on-surface-variant);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
     padding-left: 2px;
 }
 
 .kb-colon {
     font-size: 2rem;
     line-height: 64px;
-    color: var(--m3-on-surface);
+    color: var(--text-muted);
 }
 
 /* Footer Actions */
@@ -664,20 +768,22 @@ body {
 }
 
 .icon-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border-hairline);
     background: transparent;
-    color: var(--m3-on-surface-variant);
+    color: var(--text-muted);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .icon-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
 }
 
 .action-buttons {
@@ -687,22 +793,35 @@ body {
 }
 
 .text-btn {
-    border: none;
+    border: 1px solid transparent;
     background: transparent;
-    color: var(--m3-primary);
-    font-size: 0.875rem;
-    font-weight: 600;
-    padding: 10px 14px;
-    border-radius: 20px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 10px;
     cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .text-btn:hover {
-    background: rgba(208, 188, 255, 0.1);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.text-btn.primary {
+    background: var(--accent);
+    color: #000000;
+}
+
+.text-btn.primary:hover {
+    opacity: 0.9;
+    background: var(--accent);
+    color: #000000;
 }
 
 .text-btn.subtle {
-    color: var(--m3-on-surface-variant);
+    color: var(--text-muted);
 }
 
 .hidden {

@@ -2,20 +2,54 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <link rel="icon" type="image/png" href="img/clock.png">
     <link rel="stylesheet" href="style/index.css">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-    <title>DarkTime | WEB v5.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <title>DarkTime | Precision OLED Chronometer</title>
 </head>
 <body>
-    <div class="hero">
+    <main class="hero" aria-label="DarkTime Chronometer">
+        <!-- Auto-hiding Minimal Telemetry HUD -->
+        <header class="hud-bar" id="hudBar">
+            <div class="hud-status">
+                <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+                <span class="status-text" id="statusText">LIVE CHRONOMETER</span>
+            </div>
+
+            <div class="hud-controls">
+                <button type="button" class="hud-btn" id="formatToggleBtn" title="Toggle 12H / 24H (M)">12H</button>
+                <button type="button" class="hud-btn hud-icon-btn" id="accentCycleBtn" title="Cycle OLED Accent (T)" aria-label="Cycle accent color">
+                    <span class="accent-swatch"></span>
+                </button>
+                <button type="button" class="hud-btn hud-btn-primary" id="setTimerBtn" title="Set Reverse Countdown (C or Right-Click)">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="13" r="8"></circle>
+                        <path d="M12 9v4l2.5 1.5"></path>
+                        <path d="M9 2h6"></path>
+                    </svg>
+                    <span>COUNTDOWN</span>
+                </button>
+                <button type="button" class="hud-btn hud-icon-btn" id="fullscreenBtn" title="Toggle Fullscreen (F or Double-Click)" aria-label="Toggle fullscreen">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+                        <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+                        <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+                        <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Primary Chronometer Stage -->
         <div class="container">
-            <div class="clock" id="clockDisplay"> 
+            <div class="clock" id="clockDisplay">
                 <span id="hr" data-ampm="AM">00</span>
-                <span class="dot">:</span>
+                <span class="dot" aria-hidden="true">:</span>
                 <span id="min">00</span>
-                <span class="dot">:</span>
+                <span class="dot" aria-hidden="true">:</span>
                 <span id="sec">00</span>
             </div>
             <div class="datetime-wrapper">
@@ -23,15 +57,30 @@
                 <span class="day" id="dayDisplay">MONDAY</span>
             </div>
         </div>
-        <div class="real-time hidden" id="realTime" aria-label="Current time"></div>
-    </div>
 
-    <!-- Android Material Clock Time Picker Modal -->
+        <!-- Secondary Real-Time Clock (Visible in Countdown Mode) -->
+        <div class="real-time hidden" id="realTime" aria-label="Current time"></div>
+
+        <!-- Razor-Thin OLED Horizon Progress Bar -->
+        <div class="horizon-track hidden" id="horizonTrack" aria-hidden="true">
+            <div class="horizon-fill" id="horizonFill"></div>
+        </div>
+    </main>
+
+    <!-- Precision OLED Time Picker Modal -->
     <div class="modal-backdrop" id="pickerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
         <div class="picker-card" id="pickerCard">
             <div class="picker-header">
-                <span class="picker-title" id="pickerTitle">Select time</span>
-                <span class="picker-subtitle" id="pickerSubtitle">Countdown until</span>
+                <span class="picker-title" id="pickerTitle">TARGET TIME</span>
+                <span class="picker-subtitle" id="pickerSubtitle">1h 0m left</span>
+            </div>
+
+            <!-- Quick Duration Presets -->
+            <div class="preset-row" role="group" aria-label="Quick countdown presets">
+                <button type="button" class="preset-chip" data-preset-mins="15">+15m</button>
+                <button type="button" class="preset-chip" data-preset-mins="30">+30m</button>
+                <button type="button" class="preset-chip" data-preset-mins="60">+1h</button>
+                <button type="button" class="preset-chip" data-preset-mins="120">+2h</button>
             </div>
 
             <!-- Digital Time Display + AM/PM -->
@@ -59,26 +108,26 @@
                 </div>
             </div>
 
-            <!-- Optional Direct Keyboard Input View -->
+            <!-- Direct Keyboard Input View -->
             <div class="keyboard-input-wrapper hidden" id="keyboardWrapper">
                 <div class="kb-field-group">
-                    <input type="number" id="kbHour" min="1" max="12" value="12" aria-label="Hour" />
-                    <span class="kb-label">Hour</span>
+                    <input type="number" id="kbHour" min="1" max="12" value="12" aria-label="Hour">
+                    <span class="kb-label">HOUR</span>
                 </div>
                 <span class="kb-colon">:</span>
                 <div class="kb-field-group">
-                    <input type="number" id="kbMinute" min="0" max="59" value="00" aria-label="Minute" />
-                    <span class="kb-label">Minute</span>
+                    <input type="number" id="kbMinute" min="0" max="59" value="00" aria-label="Minute">
+                    <span class="kb-label">MINUTE</span>
                 </div>
             </div>
 
             <!-- Modal Footer Actions -->
             <div class="picker-actions">
                 <button type="button" class="icon-btn" id="toggleInputMode" title="Switch input mode" aria-label="Toggle keyboard input">
-                    <svg id="keyboardIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <svg id="keyboardIcon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
                         <path d="M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"/>
                     </svg>
-                    <svg id="clockIcon" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <svg id="clockIcon" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
                         <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
                     </svg>
                 </button>
@@ -86,12 +135,16 @@
                 <div class="action-buttons">
                     <button type="button" class="text-btn subtle hidden" id="resetBtn">Clock</button>
                     <button type="button" class="text-btn" id="cancelBtn">Cancel</button>
-                    <button type="button" class="text-btn primary" id="okBtn">OK</button>
+                    <button type="button" class="text-btn primary" id="okBtn">Start</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="code/index.js"></script>
+    <script defer src="code/store.js"></script>
+    <script defer src="code/audio.js"></script>
+    <script defer src="code/clock.js"></script>
+    <script defer src="code/picker.js"></script>
+    <script defer src="code/app.js"></script>
 </body>
 </html>
