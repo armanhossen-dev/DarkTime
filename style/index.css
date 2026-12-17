@@ -2,13 +2,26 @@
    DarkTime — Landscape Only
    =================================== */
 
+:root {
+    --m3-surface: #25232a;
+    --m3-surface-high: #312e38;
+    --m3-on-surface: #e6e1e5;
+    --m3-on-surface-variant: #cac4d0;
+    --m3-primary: #d0bcff;
+    --m3-on-primary: #381e72;
+    --m3-primary-container: #4f378b;
+    --m3-on-primary-container: #eaddff;
+    --m3-outline: #938f99;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     -webkit-user-select: none; 
     -ms-user-select: none;  
-    user-select: none;          
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
     font-family: 'JetBrains Mono', monospace !important;
 }
 
@@ -18,6 +31,7 @@ html, body {
     width: 100%;
     overflow: hidden;
     cursor: default;
+    touch-action: manipulation;
 }
 
 body {
@@ -36,6 +50,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
 }
 
 /* Landscape Container */
@@ -138,6 +153,7 @@ body {
 
 /* Label content injection */
 #hr::after { content: 'HOURS ' attr(data-ampm); }
+#hr[data-ampm=""]::after { content: 'HOURS'; }
 #min::after { content: 'MINUTES'; }
 #sec::after { content: 'SECONDS'; }
 
@@ -337,4 +353,358 @@ body {
     font-size: clamp(20px, 15vw, 45px);
     color: rgba(255, 255, 255, 0.4);
   }  
+}
+
+/* ── Reverse Countdown Additions ── */
+.real-time {
+    position: absolute;
+    bottom: 1.4rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(0.85rem, 1.8vw, 1.15rem);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: rgba(255, 255, 255, 0.45);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.clock.finished span:not(.dot) {
+    animation: finishedPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes finishedPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+/* =========================================================
+   Android Material 3 Alarm Time Picker Modal
+   ========================================================= */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 10000;
+    padding: 1rem;
+}
+
+.modal-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.picker-card {
+    width: 100%;
+    max-width: 340px;
+    background: var(--m3-surface);
+    color: var(--m3-on-surface);
+    border-radius: 28px;
+    padding: 24px 24px 18px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+    transform: scale(0.94);
+    transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.picker-card,
+.picker-card * {
+    font-family: system-ui, -apple-system, 'Roboto', 'Segoe UI', sans-serif !important;
+}
+
+.modal-backdrop.open .picker-card {
+    transform: scale(1);
+}
+
+.picker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.picker-title {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--m3-on-surface-variant);
+}
+
+.picker-subtitle {
+    font-size: 0.72rem;
+    color: var(--m3-primary);
+    font-weight: 500;
+}
+
+/* Digital Time Boxes + AM/PM */
+.digital-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.digital-inputs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.time-box {
+    width: 88px;
+    height: 76px;
+    border-radius: 12px;
+    border: none;
+    background: var(--m3-surface-high);
+    color: var(--m3-on-surface);
+    font-size: 3rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.time-box.active {
+    background: var(--m3-primary-container);
+    color: var(--m3-on-primary-container);
+}
+
+.digital-colon {
+    font-size: 2.8rem;
+    font-weight: 400;
+    color: var(--m3-on-surface);
+    line-height: 1;
+    padding-bottom: 4px;
+}
+
+.ampm-toggle {
+    display: flex;
+    flex-direction: column;
+    width: 52px;
+    height: 76px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--m3-outline);
+}
+
+.ampm-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--m3-on-surface-variant);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ampm-btn + .ampm-btn {
+    border-top: 1px solid var(--m3-outline);
+}
+
+.ampm-btn.active {
+    background: var(--m3-primary-container);
+    color: var(--m3-on-primary-container);
+}
+
+/* Circular Clock Dial */
+.dial-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.clock-dial {
+    position: relative;
+    width: 256px;
+    height: 256px;
+    border-radius: 50%;
+    background: var(--m3-surface-high);
+    touch-action: none;
+    cursor: pointer;
+}
+
+.dial-center-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--m3-primary);
+    transform: translate(-50%, -50%);
+    z-index: 3;
+}
+
+.dial-hand {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 98px;
+    background: var(--m3-primary);
+    transform-origin: 50% 0%;
+    transform: translate(-50%, 0) rotate(180deg);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.dial-hand-tip {
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--m3-primary);
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dial-hand-tip.small-dot::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--m3-on-primary);
+}
+
+.dial-numbers {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.dial-num {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--m3-on-surface);
+    transform: translate(-50%, -50%);
+    transition: color 0.1s ease;
+}
+
+.dial-num.selected {
+    color: var(--m3-on-primary);
+    font-weight: 600;
+}
+
+/* Direct Keyboard Input Fallback */
+.keyboard-input-wrapper {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+    margin: 12px 0 24px;
+}
+
+.kb-field-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.kb-field-group input {
+    width: 88px;
+    height: 64px;
+    border-radius: 10px;
+    border: 2px solid var(--m3-outline);
+    background: var(--m3-surface-high);
+    color: var(--m3-on-surface);
+    font-size: 2rem;
+    text-align: center;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.kb-field-group input:focus {
+    border-color: var(--m3-primary);
+}
+
+.kb-label {
+    font-size: 0.72rem;
+    color: var(--m3-on-surface-variant);
+    padding-left: 2px;
+}
+
+.kb-colon {
+    font-size: 2rem;
+    line-height: 64px;
+    color: var(--m3-on-surface);
+}
+
+/* Footer Actions */
+.picker-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--m3-on-surface-variant);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.icon-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.text-btn {
+    border: none;
+    background: transparent;
+    color: var(--m3-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 10px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.text-btn:hover {
+    background: rgba(208, 188, 255, 0.1);
+}
+
+.text-btn.subtle {
+    color: var(--m3-on-surface-variant);
+}
+
+.hidden {
+    display: none !important;
 }

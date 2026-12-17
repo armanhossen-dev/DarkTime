@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="img/clock.png">
     <link rel="stylesheet" href="style/index.css">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
     <title>DarkTime | WEB v5.0</title>
 </head>
 <body>
     <div class="hero">
         <div class="container">
-            <div class="clock"> 
+            <div class="clock" id="clockDisplay"> 
                 <span id="hr" data-ampm="AM">00</span>
                 <span class="dot">:</span>
                 <span id="min">00</span>
@@ -23,7 +23,75 @@
                 <span class="day" id="dayDisplay">MONDAY</span>
             </div>
         </div>
-    </div>  
+        <div class="real-time hidden" id="realTime" aria-label="Current time"></div>
+    </div>
+
+    <!-- Android Material Clock Time Picker Modal -->
+    <div class="modal-backdrop" id="pickerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+        <div class="picker-card" id="pickerCard">
+            <div class="picker-header">
+                <span class="picker-title" id="pickerTitle">Select time</span>
+                <span class="picker-subtitle" id="pickerSubtitle">Countdown until</span>
+            </div>
+
+            <!-- Digital Time Display + AM/PM -->
+            <div class="digital-row">
+                <div class="digital-inputs">
+                    <button type="button" class="time-box active" id="hourBox" aria-label="Select hour">12</button>
+                    <span class="digital-colon">:</span>
+                    <button type="button" class="time-box" id="minuteBox" aria-label="Select minute">00</button>
+                </div>
+
+                <div class="ampm-toggle" role="group" aria-label="AM or PM">
+                    <button type="button" class="ampm-btn active" id="amBtn" data-period="AM">AM</button>
+                    <button type="button" class="ampm-btn" id="pmBtn" data-period="PM">PM</button>
+                </div>
+            </div>
+
+            <!-- Analog Circular Clock Dial -->
+            <div class="dial-wrapper" id="dialWrapper">
+                <div class="clock-dial" id="clockDial">
+                    <div class="dial-center-dot"></div>
+                    <div class="dial-hand" id="dialHand">
+                        <div class="dial-hand-tip" id="dialHandTip"></div>
+                    </div>
+                    <div class="dial-numbers" id="dialNumbers"></div>
+                </div>
+            </div>
+
+            <!-- Optional Direct Keyboard Input View -->
+            <div class="keyboard-input-wrapper hidden" id="keyboardWrapper">
+                <div class="kb-field-group">
+                    <input type="number" id="kbHour" min="1" max="12" value="12" aria-label="Hour" />
+                    <span class="kb-label">Hour</span>
+                </div>
+                <span class="kb-colon">:</span>
+                <div class="kb-field-group">
+                    <input type="number" id="kbMinute" min="0" max="59" value="00" aria-label="Minute" />
+                    <span class="kb-label">Minute</span>
+                </div>
+            </div>
+
+            <!-- Modal Footer Actions -->
+            <div class="picker-actions">
+                <button type="button" class="icon-btn" id="toggleInputMode" title="Switch input mode" aria-label="Toggle keyboard input">
+                    <svg id="keyboardIcon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                        <path d="M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"/>
+                    </svg>
+                    <svg id="clockIcon" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                        <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                    </svg>
+                </button>
+
+                <div class="action-buttons">
+                    <button type="button" class="text-btn subtle hidden" id="resetBtn">Clock</button>
+                    <button type="button" class="text-btn" id="cancelBtn">Cancel</button>
+                    <button type="button" class="text-btn primary" id="okBtn">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="code/index.js"></script>
 </body>
 </html>
