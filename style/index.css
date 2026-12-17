@@ -63,7 +63,7 @@ body {
 .settings-trigger {
     position: fixed;
     top: clamp(0.9rem, 2.2vw, 1.4rem);
-    left: clamp(0.9rem, 2.2vw, 1.4rem);
+    right: clamp(0.9rem, 2.2vw, 1.4rem);
     width: 36px;
     height: 36px;
     border-radius: 999px;
