@@ -49,7 +49,7 @@ body {
     width: 100%;
     height: 100vh;
     height: 100dvh;
-    background: var(--bg);
+    background: radial-gradient(ellipse 65% 48% at 50% 48%, var(--accent-glow) 0%, rgba(0, 0, 0, 0) 72%), var(--bg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -128,6 +128,7 @@ body {
     border-radius: 999px;
     border: 1px solid var(--border-hairline);
     background: rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
     color: rgba(255, 255, 255, 0.78);
     font-size: 0.68rem;
     font-weight: 700;
@@ -139,13 +140,18 @@ body {
     cursor: pointer;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .hud-btn:hover {
     border-color: rgba(255, 255, 255, 0.3);
     background: rgba(255, 255, 255, 0.08);
     color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.hud-btn:active {
+    transform: scale(0.95);
 }
 
 .hud-icon-btn {
@@ -176,6 +182,20 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    animation: heroReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes heroReveal {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+        filter: blur(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
 }
 
 .clock {
@@ -195,6 +215,16 @@ body {
     padding-bottom: 6vh;
     font-variant-numeric: tabular-nums;
     transition: color 0.3s ease;
+    will-change: transform, opacity;
+}
+
+.clock span.tick {
+    animation: digitTick 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes digitTick {
+    0% { opacity: 0.65; transform: translateY(4px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .clock span::after {
@@ -214,6 +244,12 @@ body {
     font-size: clamp(5rem, 18vw, 22rem);
     color: var(--accent);
     opacity: 0.4;
+    animation: colonPulse 2s ease-in-out infinite;
+}
+
+@keyframes colonPulse {
+    0%, 100% { opacity: 0.42; }
+    50% { opacity: 0.16; }
 }
 
 #hr::after { content: 'HOURS ' attr(data-ampm); }
@@ -490,13 +526,13 @@ body {
     color: #ffffff;
     border-radius: 22px;
     padding: 22px 22px 18px;
-    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.85);
-    transform: scale(0.95);
-    transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transform: translateY(10px) scale(0.95);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .modal-backdrop.open .picker-card {
-    transform: scale(1);
+    transform: translateY(0) scale(1);
 }
 
 .picker-header {
@@ -826,4 +862,12 @@ body {
 
 .hidden {
     display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

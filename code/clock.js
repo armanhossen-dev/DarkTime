@@ -7,6 +7,14 @@
         return String(n).padStart(2, '0');
     }
 
+    function setDigit(el, value) {
+        if (el.textContent === value) return;
+        el.textContent = value;
+        el.classList.remove('tick');
+        void el.offsetWidth;
+        el.classList.add('tick');
+    }
+
     function formatClockTime(date, is24Hour) {
         const h24 = date.getHours();
         const m = pad2(date.getMinutes());
@@ -76,9 +84,9 @@
                     const mins = Math.floor((totalSeconds % 3600) / 60);
                     const secs = totalSeconds % 60;
 
-                    hrEl.textContent = pad2(hrs);
-                    minEl.textContent = pad2(mins);
-                    secEl.textContent = pad2(secs);
+                    setDigit(hrEl, pad2(hrs));
+                    setDigit(minEl, pad2(mins));
+                    setDigit(secEl, pad2(secs));
                     hrEl.setAttribute('data-ampm', '');
 
                     realTimeEl.textContent = `NOW ${formatClockTime(now, state.is24Hour)}`;
@@ -115,9 +123,9 @@
                     const period = h24 >= 12 ? 'PM' : 'AM';
                     const displayHour = state.is24Hour ? h24 : (h24 % 12 || 12);
 
-                    hrEl.textContent = pad2(displayHour);
-                    minEl.textContent = pad2(now.getMinutes());
-                    secEl.textContent = pad2(now.getSeconds());
+                    setDigit(hrEl, pad2(displayHour));
+                    setDigit(minEl, pad2(now.getMinutes()));
+                    setDigit(secEl, pad2(now.getSeconds()));
                     hrEl.setAttribute('data-ampm', state.is24Hour ? '24H' : period);
 
                     realTimeEl.classList.add('hidden');
