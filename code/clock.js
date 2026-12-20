@@ -98,7 +98,7 @@
                     setDigit(secEl, pad2(secs));
                     hrEl.setAttribute('data-ampm', '');
 
-                    realTimeEl.textContent = `NOW ${formatClockTime(now, state.is24Hour)}`;
+                    realTimeEl.textContent = formatClockTime(now, state.is24Hour);
                     realTimeEl.classList.remove('hidden');
 
                     const isFinished = diffMs === 0;
