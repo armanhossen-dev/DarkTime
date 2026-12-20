@@ -162,7 +162,7 @@
 
                 const isFull = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
                 if (!isFull) {
-                    const target = hero || document.documentElement;
+                    const target = document.documentElement;
                     if (target.requestFullscreen) target.requestFullscreen().catch(() => {});
                     else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
                     else if (target.mozRequestFullScreen) target.mozRequestFullScreen();
@@ -251,12 +251,12 @@
                 });
             }
 
-            document.addEventListener('contextmenu', (e) => {
+            window.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
                 if (!Picker.isOpen()) {
                     openDrawer();
                 }
-            });
+            }, true);
 
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && drawerOpen) {
