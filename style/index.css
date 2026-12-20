@@ -513,6 +513,22 @@ body {
     margin-bottom: 0.35rem;
 }
 
+.real-time::after {
+    content: attr(data-ampm);
+    position: absolute;
+    left: calc(100% + 0.55rem);
+    bottom: 0.18em;
+    font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.32em;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--accent-dim);
+}
+
+.real-time[data-ampm=""]::after {
+    display: none;
+}
+
 /* Razor-Thin OLED Horizon Progress Bar */
 .horizon-track {
     position: fixed;

@@ -28,13 +28,13 @@
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
-    function formatClockTime(date, is24Hour) {
+    function formatClockParts(date, is24Hour) {
         const h24 = date.getHours();
         const m = pad2(date.getMinutes());
         const s = pad2(date.getSeconds());
-        if (is24Hour) return `${pad2(h24)}:${m}:${s}`;
+        if (is24Hour) return { text: `${pad2(h24)}:${m}:${s}`, period: '' };
         const period = h24 >= 12 ? 'PM' : 'AM';
-        return `${pad2(h24 % 12 || 12)}:${m}:${s} ${period}`;
+        return { text: `${pad2(h24 % 12 || 12)}:${m}:${s}`, period };
     }
 
     function formatTargetBadge(ts, is24Hour) {
@@ -98,7 +98,9 @@
                     setDigit(secEl, pad2(secs));
                     hrEl.setAttribute('data-ampm', '');
 
-                    realTimeEl.textContent = formatClockTime(now, state.is24Hour);
+                    const rt = formatClockParts(now, state.is24Hour);
+                    realTimeEl.textContent = rt.text;
+                    realTimeEl.setAttribute('data-ampm', rt.period);
                     realTimeEl.classList.remove('hidden');
 
                     const isFinished = diffMs === 0;
