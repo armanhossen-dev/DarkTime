@@ -151,10 +151,8 @@
 
             function open() {
                 isOpen = true;
-                const { targetTimestamp } = Store.getState();
-                const base = targetTimestamp !== null && targetTimestamp > Date.now()
-                    ? new Date(targetTimestamp)
-                    : new Date(Date.now() + 60 * 60 * 1000);
+                const { countdowns } = Store.getState();
+                const base = new Date(Date.now() + 60 * 60 * 1000);
 
                 const h24 = base.getHours();
                 selectedPeriod = h24 >= 12 ? 'PM' : 'AM';
@@ -163,7 +161,7 @@
 
                 pickerMode = 'hour';
                 setInputMode('dial');
-                resetBtn.classList.toggle('hidden', targetTimestamp === null);
+                resetBtn.classList.toggle('hidden', countdowns.length === 0);
 
                 syncUI();
                 pickerModal.classList.add('open');
@@ -210,7 +208,7 @@
                 btn.addEventListener('click', () => {
                     const mins = Number(btn.dataset.presetMins);
                     if (!Number.isFinite(mins)) return;
-                    Store.setCountdown(Date.now() + mins * 60 * 1000);
+                    Store.addCountdown(Date.now() + mins * 60 * 1000);
                     close();
                 });
             });
@@ -265,14 +263,14 @@
                     selectedHour = Math.min(12, Math.max(1, parseInt(kbHour.value, 10) || 12));
                     selectedMinute = Math.min(59, Math.max(0, parseInt(kbMinute.value, 10) || 0));
                 }
-                Store.setCountdown(computeTargetDate().getTime());
+                Store.addCountdown(computeTargetDate().getTime());
                 close();
             });
 
             cancelBtn.addEventListener('click', close);
 
             resetBtn.addEventListener('click', () => {
-                Store.clearCountdown();
+                Store.clearCountdowns();
                 close();
             });
 

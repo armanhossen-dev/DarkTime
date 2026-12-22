@@ -131,7 +131,7 @@
 
             if (resetCountdownSidebarBtn) {
                 resetCountdownSidebarBtn.addEventListener('click', () => {
-                    Store.clearCountdown();
+                    Store.clearCountdowns();
                 });
             }
 
@@ -139,7 +139,7 @@
                 btn.addEventListener('click', () => {
                     const mins = Number(btn.dataset.sidebarPreset);
                     if (!Number.isFinite(mins)) return;
-                    Store.setCountdown(Date.now() + mins * 60 * 1000);
+                    Store.addCountdown(Date.now() + mins * 60 * 1000);
                     closeDrawer();
                 });
             });

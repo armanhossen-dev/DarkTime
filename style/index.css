@@ -529,6 +529,156 @@ body {
     display: none;
 }
 
+/* =========================================================
+   Side Countdowns (Additional Future Targets)
+   ========================================================= */
+.side-countdowns {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    z-index: 30;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.side-left {
+    left: clamp(0.85rem, 2.2vw, 2rem);
+    align-items: flex-start;
+}
+
+.side-right {
+    right: clamp(0.85rem, 2.2vw, 2rem);
+    align-items: flex-end;
+}
+
+.side-card {
+    position: relative;
+    padding: 0.65rem 0.95rem;
+    padding-right: 1.85rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-hairline);
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    min-width: 132px;
+}
+
+.side-time {
+    font-family: var(--clock-font);
+    font-size: clamp(1rem, 1.8vw, 1.45rem);
+    font-weight: 800;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.side-meta {
+    margin-top: 0.2rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+}
+
+.side-remove {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.45;
+    transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.side-card:hover .side-remove {
+    opacity: 1;
+}
+
+.side-remove:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 1000px), (orientation: portrait) {
+    .hero {
+        flex-direction: column;
+    }
+    .side-countdowns {
+        position: static;
+        transform: none;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 0.75rem;
+        max-height: none;
+    }
+    .side-left, .side-right {
+        align-items: center;
+    }
+}
+
+/* Sidebar Countdown List */
+.sidebar-cd-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.sidebar-cd-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-elevated);
+}
+
+.sidebar-cd-info {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.sidebar-cd-target {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.sidebar-cd-rem {
+    font-family: var(--clock-font);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.sidebar-cd-del {
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.sidebar-cd-del:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
 /* Razor-Thin OLED Horizon Progress Bar */
 .horizon-track {
     position: fixed;

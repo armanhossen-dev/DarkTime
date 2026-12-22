@@ -38,6 +38,10 @@
         <!-- Secondary Real-Time Clock (Visible in Countdown Mode) -->
         <div class="real-time hidden" id="realTime" aria-label="Current time"></div>
 
+        <!-- Additional Future Countdowns (Left & Right Sides) -->
+        <div class="side-countdowns side-left hidden" id="sideLeft" aria-label="Upcoming countdowns"></div>
+        <div class="side-countdowns side-right hidden" id="sideRight" aria-label="Upcoming countdowns"></div>
+
         <!-- Razor-Thin Horizon Progress Bar -->
         <div class="horizon-track hidden" id="horizonTrack" aria-hidden="true">
             <div class="horizon-fill" id="horizonFill"></div>
@@ -59,14 +63,15 @@
                 <!-- Reverse Countdown Section -->
                 <section class="sidebar-section">
                     <div class="section-label">REVERSE COUNTDOWN</div>
-                    <button type="button" class="sidebar-primary-btn" id="openPickerSidebarBtn">Set Target Time</button>
+                    <button type="button" class="sidebar-primary-btn" id="openPickerSidebarBtn">+ Add Target Time</button>
                     <div class="preset-row">
                         <button type="button" class="preset-chip" data-sidebar-preset="15">+15m</button>
                         <button type="button" class="preset-chip" data-sidebar-preset="30">+30m</button>
                         <button type="button" class="preset-chip" data-sidebar-preset="60">+1h</button>
                         <button type="button" class="preset-chip" data-sidebar-preset="120">+2h</button>
                     </div>
-                    <button type="button" class="sidebar-secondary-btn hidden" id="resetCountdownSidebarBtn">Return to Live Clock</button>
+                    <div class="sidebar-cd-list hidden" id="sidebarCountdownList"></div>
+                    <button type="button" class="sidebar-secondary-btn hidden" id="resetCountdownSidebarBtn">Clear All Countdowns</button>
                 </section>
 
                 <!-- Time Format & Screen -->

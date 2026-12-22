@@ -2,8 +2,9 @@
     'use strict';
 
     const STORAGE_KEYS = {
-        TARGET_TS: 'darktime_countdown_target_ts',
-        START_TS: 'darktime_countdown_start_ts',
+        COUNTDOWNS: 'darktime_countdowns_v1',
+        LEGACY_TARGET_TS: 'darktime_countdown_target_ts',
+        LEGACY_START_TS: 'darktime_countdown_start_ts',
         FORMAT_24H: 'darktime_format_24h',
         ACCENT: 'darktime_accent_hex',
         BG: 'darktime_bg_hex',
@@ -52,28 +53,57 @@
         }
     }
 
-    function loadNumber(key) {
-        const raw = readStorage(key);
-        if (!raw) return null;
-        const n = Number(raw);
-        return Number.isFinite(n) ? n : null;
+    function loadCountdowns() {
+        try {
+            const raw = readStorage(STORAGE_KEYS.COUNTDOWNS);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) {
+                    return parsed
+                        .filter((c) => c && Number.isFinite(c.targetTimestamp))
+                        .map((c) => ({
+                            id: String(c.id || c.targetTimestamp),
+                            targetTimestamp: Number(c.targetTimestamp),
+                            startTimestamp: Number.isFinite(c.startTimestamp) ? Number(c.startTimestamp) : Date.now(),
+                            chimePlayed: Boolean(c.chimePlayed)
+                        }))
+                        .sort((a, b) => a.targetTimestamp - b.targetTimestamp);
+                }
+            }
+        } catch {
+            // Ignore parse errors
+        }
+
+        // Migrate legacy single target if present
+        const legacyRaw = readStorage(STORAGE_KEYS.LEGACY_TARGET_TS);
+        if (legacyRaw) {
+            const ts = Number(legacyRaw);
+            const startRaw = Number(readStorage(STORAGE_KEYS.LEGACY_START_TS));
+            writeStorage(STORAGE_KEYS.LEGACY_TARGET_TS, null);
+            writeStorage(STORAGE_KEYS.LEGACY_START_TS, null);
+            if (Number.isFinite(ts)) {
+                return [{
+                    id: `${ts}-0`,
+                    targetTimestamp: ts,
+                    startTimestamp: Number.isFinite(startRaw) ? startRaw : Date.now(),
+                    chimePlayed: ts <= Date.now()
+                }];
+            }
+        }
+        return [];
     }
 
-    const legacyTarget = loadNumber('reverse_countdown_target_ts');
-    if (legacyTarget !== null && loadNumber(STORAGE_KEYS.TARGET_TS) === null) {
-        writeStorage(STORAGE_KEYS.TARGET_TS, legacyTarget);
-        writeStorage('reverse_countdown_target_ts', null);
+    function saveCountdowns(list) {
+        writeStorage(STORAGE_KEYS.COUNTDOWNS, JSON.stringify(list));
     }
 
     const savedFont = readStorage(STORAGE_KEYS.FONT, 'azeret');
     const state = {
-        targetTimestamp: loadNumber(STORAGE_KEYS.TARGET_TS),
-        startTimestamp: loadNumber(STORAGE_KEYS.START_TS),
+        countdowns: loadCountdowns(),
         is24Hour: readStorage(STORAGE_KEYS.FORMAT_24H) === 'true',
         accentHex: readStorage(STORAGE_KEYS.ACCENT, '#ffffff'),
         bgHex: readStorage(STORAGE_KEYS.BG, '#000000'),
-        fontId: FONTS[savedFont] ? savedFont : 'azeret',
-        finishedChimePlayed: false
+        fontId: FONTS[savedFont] ? savedFont : 'azeret'
     };
 
     const listeners = new Set();
@@ -89,16 +119,36 @@
             listeners.add(fn);
             return () => listeners.delete(fn);
         },
-        setCountdown(targetTs) {
-            state.targetTimestamp = targetTs;
-            state.startTimestamp = targetTs !== null ? Date.now() : null;
-            state.finishedChimePlayed = false;
-            writeStorage(STORAGE_KEYS.TARGET_TS, targetTs);
-            writeStorage(STORAGE_KEYS.START_TS, state.startTimestamp);
+        addCountdown(targetTs) {
+            const now = Date.now();
+            const item = {
+                id: `${targetTs}-${Math.random().toString(36).slice(2, 7)}`,
+                targetTimestamp: targetTs,
+                startTimestamp: now,
+                chimePlayed: false
+            };
+            state.countdowns = [...state.countdowns, item].sort((a, b) => a.targetTimestamp - b.targetTimestamp);
+            saveCountdowns(state.countdowns);
             notify();
         },
-        clearCountdown() {
-            this.setCountdown(null);
+        removeCountdown(id) {
+            const next = state.countdowns.filter((c) => c.id !== id);
+            if (next.length === state.countdowns.length) return;
+            state.countdowns = next;
+            saveCountdowns(state.countdowns);
+            notify();
+        },
+        pruneExpired(nowMs) {
+            const upcoming = state.countdowns.filter((c) => c.targetTimestamp > nowMs);
+            if (upcoming.length === 0 || upcoming.length === state.countdowns.length) return false;
+            state.countdowns = upcoming;
+            saveCountdowns(state.countdowns);
+            return true;
+        },
+        clearCountdowns() {
+            state.countdowns = [];
+            saveCountdowns(state.countdowns);
+            notify();
         },
         set24Hour(is24) {
             state.is24Hour = Boolean(is24);
@@ -124,8 +174,12 @@
             writeStorage(STORAGE_KEYS.FONT, fontId);
             notify();
         },
-        markChimePlayed() {
-            state.finishedChimePlayed = true;
+        markChimePlayed(id) {
+            const item = state.countdowns.find((c) => c.id === id);
+            if (item && !item.chimePlayed) {
+                item.chimePlayed = true;
+                saveCountdowns(state.countdowns);
+            }
         },
         hasVisited: () => readStorage(STORAGE_KEYS.VISITED) === 'true',
         markVisited: () => writeStorage(STORAGE_KEYS.VISITED, 'true')
