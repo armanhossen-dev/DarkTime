@@ -1375,6 +1375,67 @@ body {
     border-color: var(--accent);
 }
 
+/* Top-Centered One-Line Note & Ended Banner */
+.top-note-banner {
+    position: fixed;
+    top: clamp(0.95rem, 2.6vh, 1.75rem);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(82vw, 680px);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.03);
+    font-size: clamp(0.75rem, 1.4vw, 0.98rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 45;
+}
+
+.top-note-banner.is-ended {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+}
+
+.top-note-dismiss {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+}
+
+.top-note-dismiss:hover {
+    color: #ffffff;
+}
+
+.sidebar-note-input {
+    width: 100%;
+    height: 34px;
+    padding: 0 0.7rem;
+    border-radius: 9px;
+    border: 1px solid var(--border-hairline);
+    background: var(--surface-elevated);
+    color: #ffffff;
+    font-size: 0.74rem;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.sidebar-note-input:focus {
+    border-color: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;

@@ -46,6 +46,7 @@
             const soundToggleBtn = document.getElementById('soundToggleBtn');
             const wakeLockToggleBtn = document.getElementById('wakeLockToggleBtn');
             const worldTzSelect = document.getElementById('worldTzSelect');
+            const sidebarNoteInput = document.getElementById('sidebarNoteInput');
             const swStartBtn = document.getElementById('swStartBtn');
             const swResetBtn = document.getElementById('swResetBtn');
             const swExitBtn = document.getElementById('swExitBtn');
@@ -222,7 +223,9 @@
                     const mins = Number(btn.dataset.sidebarPreset);
                     if (!Number.isFinite(mins)) return;
                     requestNotificationPermission();
-                    Store.addCountdown(Date.now() + mins * 60 * 1000);
+                    const note = sidebarNoteInput ? sidebarNoteInput.value : '';
+                    Store.addCountdown(Date.now() + mins * 60 * 1000, note);
+                    if (sidebarNoteInput) sidebarNoteInput.value = '';
                     closeDrawer();
                 });
             });

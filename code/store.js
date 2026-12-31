@@ -11,6 +11,7 @@
         SOUND: 'darktime_sound_enabled',
         WAKE_LOCK: 'darktime_wake_lock',
         WORLD_TZ: 'darktime_world_tz',
+        LAST_ENDED: 'darktime_last_ended',
         VISITED: 'darktime_visited_v6'
     };
 
@@ -90,9 +91,27 @@
         writeStorage(STORAGE_KEYS.COUNTDOWNS, JSON.stringify(list));
     }
 
+    function loadLastEnded() {
+        try {
+            const raw = readStorage(STORAGE_KEYS.LAST_ENDED);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (parsed && Number.isFinite(parsed.targetTimestamp)) {
+                return {
+                    targetTimestamp: Number(parsed.targetTimestamp),
+                    label: typeof parsed.label === 'string' ? parsed.label : ''
+                };
+            }
+        } catch {
+            // Ignore
+        }
+        return null;
+    }
+
     const savedBrightness = Number(readStorage(STORAGE_KEYS.BRIGHTNESS, '100'));
     const state = {
         countdowns: loadCountdowns(),
+        lastEnded: loadLastEnded(),
         is24Hour: readStorage(STORAGE_KEYS.FORMAT_24H) === 'true',
         accentHex: readStorage(STORAGE_KEYS.ACCENT, '#ffffff'),
         bgHex: readStorage(STORAGE_KEYS.BG, '#000000'),
@@ -129,10 +148,12 @@
                 id: `${targetTs}-${Math.random().toString(36).slice(2, 7)}`,
                 targetTimestamp: targetTs,
                 startTimestamp: now,
-                label: String(label || '').trim().slice(0, 24),
+                label: String(label || '').trim().slice(0, 60),
                 focusPhase,
                 chimePlayed: false
             };
+            state.lastEnded = null;
+            writeStorage(STORAGE_KEYS.LAST_ENDED, null);
             state.stopwatch.active = false;
             state.stopwatch.running = false;
             state.countdowns = [...state.countdowns, item].sort((a, b) => a.targetTimestamp - b.targetTimestamp);
@@ -152,14 +173,25 @@
             notify();
         },
         pruneExpired(nowMs) {
-            const upcoming = state.countdowns.filter((c) => c.targetTimestamp > nowMs);
-            if (upcoming.length === 0 || upcoming.length === state.countdowns.length) return false;
-            state.countdowns = upcoming;
+            const ENDED_GRACE_MS = 5000;
+            const expiredDone = state.countdowns.filter((c) => nowMs - c.targetTimestamp >= ENDED_GRACE_MS);
+            if (expiredDone.length === 0) return false;
+            const last = expiredDone[expiredDone.length - 1];
+            state.lastEnded = { targetTimestamp: last.targetTimestamp, label: last.label };
+            writeStorage(STORAGE_KEYS.LAST_ENDED, JSON.stringify(state.lastEnded));
+            state.countdowns = state.countdowns.filter((c) => nowMs - c.targetTimestamp < ENDED_GRACE_MS);
             saveCountdowns(state.countdowns);
             return true;
         },
+        clearLastEnded() {
+            state.lastEnded = null;
+            writeStorage(STORAGE_KEYS.LAST_ENDED, null);
+            notify();
+        },
         clearCountdowns() {
             state.countdowns = [];
+            state.lastEnded = null;
+            writeStorage(STORAGE_KEYS.LAST_ENDED, null);
             saveCountdowns(state.countdowns);
             notify();
         },

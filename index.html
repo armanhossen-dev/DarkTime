@@ -20,6 +20,12 @@
             </svg>
         </button>
 
+        <!-- Top-Centered Countdown Note / Ended Banner -->
+        <div class="top-note-banner hidden" id="topNoteBanner" aria-live="polite">
+            <span id="topNoteText"></span>
+            <button type="button" class="top-note-dismiss hidden" id="topNoteDismiss" aria-label="Dismiss">&times;</button>
+        </div>
+
         <!-- Primary Chronometer Stage -->
         <div class="container">
             <div class="countdown-label hidden" id="countdownLabel"></div>
@@ -67,6 +73,7 @@
                 <!-- Reverse Countdown Section -->
                 <section class="sidebar-section">
                     <div class="section-label">REVERSE COUNTDOWN</div>
+                    <input type="text" class="sidebar-note-input" id="sidebarNoteInput" maxlength="60" placeholder="Note (one line, optional)" aria-label="Countdown note">
                     <div class="sidebar-btn-row">
                         <button type="button" class="sidebar-primary-btn" id="openPickerSidebarBtn">+ Add Target</button>
                         <button type="button" class="sidebar-secondary-btn" id="focusPomodoroBtn" title="25m Focus + 5m Break">Focus 25/5</button>
@@ -164,7 +171,7 @@
                 <span class="picker-subtitle" id="pickerSubtitle">1h 0m left</span>
             </div>
 
-            <input type="text" class="picker-label-input" id="pickerLabel" maxlength="24" placeholder="Label (optional, e.g. Standup)" aria-label="Countdown label">
+            <input type="text" class="picker-label-input" id="pickerLabel" maxlength="60" placeholder="One-line note (e.g. Standup)" aria-label="Countdown note">
 
             <div class="preset-row" role="group" aria-label="Quick countdown presets">
                 <button type="button" class="preset-chip" data-preset-mins="15">+15m</button>

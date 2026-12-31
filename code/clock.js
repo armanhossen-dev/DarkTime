@@ -81,6 +81,9 @@
 
             const containerEl = document.querySelector('.container');
             const clockDisplay = document.getElementById('clockDisplay');
+            const topNoteBanner = document.getElementById('topNoteBanner');
+            const topNoteText = document.getElementById('topNoteText');
+            const topNoteDismiss = document.getElementById('topNoteDismiss');
             const countdownLabelEl = document.getElementById('countdownLabel');
             const hrEl = document.getElementById('hr');
             const minEl = document.getElementById('min');
@@ -99,6 +102,10 @@
             const sidebarListEl = document.getElementById('sidebarCountdownList');
 
             let pixelIdx = 0;
+
+            if (topNoteDismiss) {
+                topNoteDismiss.addEventListener('click', () => Store.clearLastEnded());
+            }
 
             function applyTheme(state) {
                 const root = document.documentElement.style;
@@ -243,14 +250,15 @@
                     }
                 });
 
+                // Keep finished countdown pulsing for 5s, then auto-redirect to live clock / next countdown
+                const ENDED_GRACE_MS = 5000;
                 Store.pruneExpired(nowMs);
 
                 const countdowns = state.countdowns;
+                const activeFinishing = countdowns.find((c) => c.targetTimestamp <= nowMs && (nowMs - c.targetTimestamp) < ENDED_GRACE_MS);
                 const upcoming = countdowns.filter((c) => c.targetTimestamp > nowMs);
-                const primary = upcoming.length > 0
-                    ? upcoming[0]
-                    : (countdowns.length > 0 ? countdowns[countdowns.length - 1] : null);
-                const others = upcoming.length > 1 ? upcoming.slice(1) : [];
+                const primary = activeFinishing || (upcoming.length > 0 ? upcoming[0] : null);
+                const others = upcoming.filter((c) => !primary || c.id !== primary.id);
 
                 if (resetCountdownSidebarBtn) {
                     resetCountdownSidebarBtn.classList.toggle('hidden', countdowns.length === 0);
@@ -274,6 +282,7 @@
                         countdownLabelEl.textContent = sw.running ? 'STOPWATCH · RUNNING' : 'STOPWATCH · PAUSED';
                         countdownLabelEl.classList.remove('hidden');
                     }
+                    if (topNoteBanner) topNoteBanner.classList.add('hidden');
 
                     const rt = formatClockParts(now, state.is24Hour);
                     realTimeEl.textContent = rt.text;
@@ -303,12 +312,15 @@
                     setDigit(secEl, pad2(secs));
                     hrEl.setAttribute('data-ampm', '');
 
-                    if (countdownLabelEl) {
+                    if (countdownLabelEl) countdownLabelEl.classList.add('hidden');
+
+                    if (topNoteBanner && topNoteText) {
                         if (primary.label) {
-                            countdownLabelEl.textContent = primary.label;
-                            countdownLabelEl.classList.remove('hidden');
+                            topNoteText.textContent = primary.label;
+                            topNoteBanner.classList.remove('hidden', 'is-ended');
+                            if (topNoteDismiss) topNoteDismiss.classList.add('hidden');
                         } else {
-                            countdownLabelEl.classList.add('hidden');
+                            topNoteBanner.classList.add('hidden');
                         }
                     }
 
@@ -356,6 +368,20 @@
                     if (countdownLabelEl) countdownLabelEl.classList.add('hidden');
                     realTimeEl.classList.add('hidden');
                     clockDisplay.classList.remove('finished');
+
+                    if (topNoteBanner && topNoteText) {
+                        if (state.lastEnded) {
+                            const endedStr = formatTargetBadge(state.lastEnded.targetTimestamp, state.is24Hour);
+                            topNoteText.textContent = state.lastEnded.label
+                                ? `ENDED ${endedStr} · ${state.lastEnded.label}`
+                                : `ENDED ${endedStr}`;
+                            topNoteBanner.classList.remove('hidden');
+                            topNoteBanner.classList.add('is-ended');
+                            if (topNoteDismiss) topNoteDismiss.classList.remove('hidden');
+                        } else {
+                            topNoteBanner.classList.add('hidden');
+                        }
+                    }
 
                     if (worldTimeEl) {
                         if (state.worldTz) {
