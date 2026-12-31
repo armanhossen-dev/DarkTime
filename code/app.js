@@ -50,9 +50,16 @@
             const swStartBtn = document.getElementById('swStartBtn');
             const swResetBtn = document.getElementById('swResetBtn');
             const swExitBtn = document.getElementById('swExitBtn');
+            const calPrevBtn = document.getElementById('calPrevBtn');
+            const calNextBtn = document.getElementById('calNextBtn');
+            const calMonthLabel = document.getElementById('calMonthLabel');
+            const calGrid = document.getElementById('calGrid');
 
             let drawerOpen = false;
             let wakeLockSentinel = null;
+            const nowInit = new Date();
+            let calYear = nowInit.getFullYear();
+            let calMonth = nowInit.getMonth();
 
             // =========================================================
             // Screen Wake Lock Manager
@@ -241,6 +248,71 @@
             if (swStartBtn) swStartBtn.addEventListener('click', () => Store.toggleStopwatchRun());
             if (swResetBtn) swResetBtn.addEventListener('click', () => Store.resetStopwatch());
             if (swExitBtn) swExitBtn.addEventListener('click', () => Store.exitStopwatch());
+
+            // =========================================================
+            // Sidebar Month Calendar
+            // =========================================================
+            const CAL_MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+
+            function renderCalendar() {
+                if (!calGrid || !calMonthLabel) return;
+                calMonthLabel.textContent = `${CAL_MONTHS[calMonth]} ${calYear}`;
+                calGrid.innerHTML = '';
+
+                const today = new Date();
+                const firstDay = new Date(calYear, calMonth, 1).getDay();
+                const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+                for (let i = 0; i < firstDay; i++) {
+                    const pad = document.createElement('span');
+                    pad.className = 'cal-day empty';
+                    calGrid.appendChild(pad);
+                }
+
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const cell = document.createElement('span');
+                    cell.className = 'cal-day';
+                    cell.textContent = String(d);
+                    if (
+                        d === today.getDate() &&
+                        calMonth === today.getMonth() &&
+                        calYear === today.getFullYear()
+                    ) {
+                        cell.classList.add('today');
+                    }
+                    calGrid.appendChild(cell);
+                }
+            }
+
+            if (calPrevBtn) {
+                calPrevBtn.addEventListener('click', () => {
+                    calMonth -= 1;
+                    if (calMonth < 0) {
+                        calMonth = 11;
+                        calYear -= 1;
+                    }
+                    renderCalendar();
+                });
+            }
+            if (calNextBtn) {
+                calNextBtn.addEventListener('click', () => {
+                    calMonth += 1;
+                    if (calMonth > 11) {
+                        calMonth = 0;
+                        calYear += 1;
+                    }
+                    renderCalendar();
+                });
+            }
+            if (calMonthLabel) {
+                calMonthLabel.addEventListener('click', () => {
+                    const t = new Date();
+                    calYear = t.getFullYear();
+                    calMonth = t.getMonth();
+                    renderCalendar();
+                });
+            }
+            renderCalendar();
 
             // =========================================================
             // Fullscreen Controller (macOS WKWebView + HTML5)
