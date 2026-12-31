@@ -3,12 +3,14 @@
 
     const STORAGE_KEYS = {
         COUNTDOWNS: 'darktime_countdowns_v1',
-        LEGACY_TARGET_TS: 'darktime_countdown_target_ts',
-        LEGACY_START_TS: 'darktime_countdown_start_ts',
         FORMAT_24H: 'darktime_format_24h',
         ACCENT: 'darktime_accent_hex',
         BG: 'darktime_bg_hex',
         FONT: 'darktime_font_id',
+        BRIGHTNESS: 'darktime_brightness',
+        SOUND: 'darktime_sound_enabled',
+        WAKE_LOCK: 'darktime_wake_lock',
+        WORLD_TZ: 'darktime_world_tz',
         VISITED: 'darktime_visited_v6'
     };
 
@@ -31,6 +33,15 @@
     const FONTS = {
         azeret: { label: 'Azeret Mono', family: "'Azeret Mono', ui-monospace, monospace" }
     };
+
+    const WORLD_ZONES = [
+        { id: '', label: 'Off' },
+        { id: 'UTC', label: 'UTC' },
+        { id: 'America/New_York', label: 'New York (EST)' },
+        { id: 'Europe/London', label: 'London (GMT)' },
+        { id: 'Asia/Dubai', label: 'Dubai (GST)' },
+        { id: 'Asia/Tokyo', label: 'Tokyo (JST)' }
+    ];
 
     function readStorage(key, fallback = null) {
         try {
@@ -56,54 +67,46 @@
     function loadCountdowns() {
         try {
             const raw = readStorage(STORAGE_KEYS.COUNTDOWNS);
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed)) {
-                    return parsed
-                        .filter((c) => c && Number.isFinite(c.targetTimestamp))
-                        .map((c) => ({
-                            id: String(c.id || c.targetTimestamp),
-                            targetTimestamp: Number(c.targetTimestamp),
-                            startTimestamp: Number.isFinite(c.startTimestamp) ? Number(c.startTimestamp) : Date.now(),
-                            chimePlayed: Boolean(c.chimePlayed)
-                        }))
-                        .sort((a, b) => a.targetTimestamp - b.targetTimestamp);
-                }
-            }
+            if (!raw) return [];
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) return [];
+            return parsed
+                .filter((c) => c && Number.isFinite(c.targetTimestamp))
+                .map((c) => ({
+                    id: String(c.id || c.targetTimestamp),
+                    targetTimestamp: Number(c.targetTimestamp),
+                    startTimestamp: Number.isFinite(c.startTimestamp) ? Number(c.startTimestamp) : Date.now(),
+                    label: typeof c.label === 'string' ? c.label.trim().slice(0, 24) : '',
+                    focusPhase: c.focusPhase === 'focus' || c.focusPhase === 'break' ? c.focusPhase : null,
+                    chimePlayed: Boolean(c.chimePlayed)
+                }))
+                .sort((a, b) => a.targetTimestamp - b.targetTimestamp);
         } catch {
-            // Ignore parse errors
+            return [];
         }
-
-        // Migrate legacy single target if present
-        const legacyRaw = readStorage(STORAGE_KEYS.LEGACY_TARGET_TS);
-        if (legacyRaw) {
-            const ts = Number(legacyRaw);
-            const startRaw = Number(readStorage(STORAGE_KEYS.LEGACY_START_TS));
-            writeStorage(STORAGE_KEYS.LEGACY_TARGET_TS, null);
-            writeStorage(STORAGE_KEYS.LEGACY_START_TS, null);
-            if (Number.isFinite(ts)) {
-                return [{
-                    id: `${ts}-0`,
-                    targetTimestamp: ts,
-                    startTimestamp: Number.isFinite(startRaw) ? startRaw : Date.now(),
-                    chimePlayed: ts <= Date.now()
-                }];
-            }
-        }
-        return [];
     }
 
     function saveCountdowns(list) {
         writeStorage(STORAGE_KEYS.COUNTDOWNS, JSON.stringify(list));
     }
 
-    const savedFont = readStorage(STORAGE_KEYS.FONT, 'azeret');
+    const savedBrightness = Number(readStorage(STORAGE_KEYS.BRIGHTNESS, '100'));
     const state = {
         countdowns: loadCountdowns(),
         is24Hour: readStorage(STORAGE_KEYS.FORMAT_24H) === 'true',
         accentHex: readStorage(STORAGE_KEYS.ACCENT, '#ffffff'),
         bgHex: readStorage(STORAGE_KEYS.BG, '#000000'),
-        fontId: FONTS[savedFont] ? savedFont : 'azeret'
+        fontId: 'azeret',
+        brightness: Number.isFinite(savedBrightness) ? Math.min(100, Math.max(20, savedBrightness)) : 100,
+        soundEnabled: readStorage(STORAGE_KEYS.SOUND, 'true') !== 'false',
+        wakeLockEnabled: readStorage(STORAGE_KEYS.WAKE_LOCK, 'true') !== 'false',
+        worldTz: readStorage(STORAGE_KEYS.WORLD_TZ, ''),
+        stopwatch: {
+            active: false,
+            running: false,
+            elapsedMs: 0,
+            startedAt: null
+        }
     };
 
     const listeners = new Set();
@@ -113,23 +116,33 @@
     window.DarkTime.ACCENT_PRESETS = ACCENT_PRESETS;
     window.DarkTime.BG_PRESETS = BG_PRESETS;
     window.DarkTime.FONTS = FONTS;
+    window.DarkTime.WORLD_ZONES = WORLD_ZONES;
     window.DarkTime.Store = {
         getState: () => state,
         subscribe(fn) {
             listeners.add(fn);
             return () => listeners.delete(fn);
         },
-        addCountdown(targetTs) {
+        addCountdown(targetTs, label = '', focusPhase = null) {
             const now = Date.now();
             const item = {
                 id: `${targetTs}-${Math.random().toString(36).slice(2, 7)}`,
                 targetTimestamp: targetTs,
                 startTimestamp: now,
+                label: String(label || '').trim().slice(0, 24),
+                focusPhase,
                 chimePlayed: false
             };
+            state.stopwatch.active = false;
+            state.stopwatch.running = false;
             state.countdowns = [...state.countdowns, item].sort((a, b) => a.targetTimestamp - b.targetTimestamp);
             saveCountdowns(state.countdowns);
             notify();
+        },
+        startPomodoro() {
+            const now = Date.now();
+            state.countdowns = state.countdowns.filter((c) => !c.focusPhase);
+            this.addCountdown(now + 25 * 60 * 1000, 'FOCUS 25M', 'focus');
         },
         removeCountdown(id) {
             const next = state.countdowns.filter((c) => c.id !== id);
@@ -150,13 +163,17 @@
             saveCountdowns(state.countdowns);
             notify();
         },
+        markChimePlayed(id) {
+            const item = state.countdowns.find((c) => c.id === id);
+            if (item && !item.chimePlayed) {
+                item.chimePlayed = true;
+                saveCountdowns(state.countdowns);
+            }
+        },
         set24Hour(is24) {
             state.is24Hour = Boolean(is24);
             writeStorage(STORAGE_KEYS.FORMAT_24H, state.is24Hour);
             notify();
-        },
-        toggle24Hour() {
-            this.set24Hour(!state.is24Hour);
         },
         setAccent(hex) {
             state.accentHex = hex;
@@ -168,18 +185,50 @@
             writeStorage(STORAGE_KEYS.BG, hex);
             notify();
         },
-        setFont(fontId) {
-            if (!FONTS[fontId]) return;
-            state.fontId = fontId;
-            writeStorage(STORAGE_KEYS.FONT, fontId);
+        setBrightness(val) {
+            state.brightness = Math.min(100, Math.max(20, Number(val) || 100));
+            writeStorage(STORAGE_KEYS.BRIGHTNESS, state.brightness);
             notify();
         },
-        markChimePlayed(id) {
-            const item = state.countdowns.find((c) => c.id === id);
-            if (item && !item.chimePlayed) {
-                item.chimePlayed = true;
-                saveCountdowns(state.countdowns);
+        toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            writeStorage(STORAGE_KEYS.SOUND, state.soundEnabled);
+            notify();
+        },
+        toggleWakeLock() {
+            state.wakeLockEnabled = !state.wakeLockEnabled;
+            writeStorage(STORAGE_KEYS.WAKE_LOCK, state.wakeLockEnabled);
+            notify();
+        },
+        setWorldTz(tz) {
+            state.worldTz = tz || '';
+            writeStorage(STORAGE_KEYS.WORLD_TZ, state.worldTz);
+            notify();
+        },
+        toggleStopwatchRun() {
+            const sw = state.stopwatch;
+            sw.active = true;
+            if (sw.running) {
+                sw.elapsedMs += Date.now() - sw.startedAt;
+                sw.running = false;
+                sw.startedAt = null;
+            } else {
+                sw.running = true;
+                sw.startedAt = Date.now();
             }
+            notify();
+        },
+        resetStopwatch() {
+            state.stopwatch.elapsedMs = 0;
+            state.stopwatch.startedAt = state.stopwatch.running ? Date.now() : null;
+            notify();
+        },
+        exitStopwatch() {
+            state.stopwatch.active = false;
+            state.stopwatch.running = false;
+            state.stopwatch.elapsedMs = 0;
+            state.stopwatch.startedAt = null;
+            notify();
         },
         hasVisited: () => readStorage(STORAGE_KEYS.VISITED) === 'true',
         markVisited: () => writeStorage(STORAGE_KEYS.VISITED, 'true')

@@ -4,7 +4,22 @@
     window.DarkTime = window.DarkTime || {};
     window.DarkTime.App = {
         init() {
-            const { Store, Clock, Picker, ACCENT_PRESETS, BG_PRESETS, FONTS } = window.DarkTime;
+            const { Store, Clock, Picker, ACCENT_PRESETS, BG_PRESETS, WORLD_ZONES } = window.DarkTime;
+
+            // Parse shareable URL params (?until=HH:MM&label=...)
+            const params = new URLSearchParams(window.location.search);
+            const untilParam = params.get('until');
+            if (untilParam && /^\d{1,2}:\d{2}$/.test(untilParam)) {
+                const [hh, mm] = untilParam.split(':').map(Number);
+                if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+                    const t = new Date();
+                    t.setHours(hh, mm, 0, 0);
+                    if (t.getTime() <= Date.now()) t.setDate(t.getDate() + 1);
+                    const labelParam = params.get('label') || '';
+                    Store.addCountdown(t.getTime(), labelParam);
+                    window.history.replaceState({}, '', window.location.pathname);
+                }
+            }
 
             Clock.init();
             Picker.init();
@@ -14,6 +29,7 @@
             const drawerBackdrop = document.getElementById('drawerBackdrop');
             const closeDrawerBtn = document.getElementById('closeDrawerBtn');
             const openPickerSidebarBtn = document.getElementById('openPickerSidebarBtn');
+            const focusPomodoroBtn = document.getElementById('focusPomodoroBtn');
             const resetCountdownSidebarBtn = document.getElementById('resetCountdownSidebarBtn');
             const fullscreenSidebarBtn = document.getElementById('fullscreenSidebarBtn');
             const format12Btn = document.getElementById('format12Btn');
@@ -22,10 +38,58 @@
             const customAccentInput = document.getElementById('customAccentInput');
             const bgSwatchesEl = document.getElementById('bgSwatches');
             const customBgInput = document.getElementById('customBgInput');
-            const fontOptionsEl = document.getElementById('fontOptions');
             const sidebarPresetBtns = document.querySelectorAll('[data-sidebar-preset]');
 
+            // Smart features controls
+            const brightnessRange = document.getElementById('brightnessRange');
+            const brightnessValue = document.getElementById('brightnessValue');
+            const soundToggleBtn = document.getElementById('soundToggleBtn');
+            const wakeLockToggleBtn = document.getElementById('wakeLockToggleBtn');
+            const worldTzSelect = document.getElementById('worldTzSelect');
+            const swStartBtn = document.getElementById('swStartBtn');
+            const swResetBtn = document.getElementById('swResetBtn');
+            const swExitBtn = document.getElementById('swExitBtn');
+
             let drawerOpen = false;
+            let wakeLockSentinel = null;
+
+            // =========================================================
+            // Screen Wake Lock Manager
+            // =========================================================
+            async function syncWakeLock(enabled) {
+                if (!('wakeLock' in navigator)) return;
+                if (enabled && document.visibilityState === 'visible') {
+                    if (!wakeLockSentinel) {
+                        try {
+                            wakeLockSentinel = await navigator.wakeLock.request('screen');
+                            wakeLockSentinel.addEventListener('release', () => {
+                                wakeLockSentinel = null;
+                            });
+                        } catch {
+                            // Ignore wake lock rejection
+                        }
+                    }
+                } else if (wakeLockSentinel) {
+                    try {
+                        await wakeLockSentinel.release();
+                    } catch {
+                        // Ignore
+                    }
+                    wakeLockSentinel = null;
+                }
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    syncWakeLock(Store.getState().wakeLockEnabled);
+                }
+            });
+
+            function requestNotificationPermission() {
+                if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                    Notification.requestPermission().catch(() => {});
+                }
+            }
 
             // =========================================================
             // Right-Side Settings Drawer
@@ -61,14 +125,28 @@
                 }
                 if (customBgInput) customBgInput.value = state.bgHex;
 
-                if (fontOptionsEl) {
-                    fontOptionsEl.querySelectorAll('.font-btn').forEach((btn) => {
-                        btn.classList.toggle('active', btn.dataset.fontId === state.fontId);
-                    });
+                if (brightnessRange) brightnessRange.value = String(state.brightness);
+                if (brightnessValue) brightnessValue.textContent = `${state.brightness}%`;
+
+                if (soundToggleBtn) {
+                    soundToggleBtn.textContent = state.soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+                    soundToggleBtn.classList.toggle('active', state.soundEnabled);
                 }
+                if (wakeLockToggleBtn) {
+                    wakeLockToggleBtn.textContent = state.wakeLockEnabled ? 'Awake: ON' : 'Awake: OFF';
+                    wakeLockToggleBtn.classList.toggle('active', state.wakeLockEnabled);
+                }
+                if (worldTzSelect) worldTzSelect.value = state.worldTz;
+
+                if (swStartBtn) {
+                    swStartBtn.textContent = state.stopwatch.running ? 'Pause' : (state.stopwatch.active ? 'Resume' : 'Start Stopwatch');
+                }
+                if (swResetBtn) swResetBtn.classList.toggle('hidden', !state.stopwatch.active);
+                if (swExitBtn) swExitBtn.classList.toggle('hidden', !state.stopwatch.active);
+
+                syncWakeLock(state.wakeLockEnabled);
             }
 
-            // Populate Swatches & Font Options
             if (accentSwatchesEl) {
                 ACCENT_PRESETS.forEach((item) => {
                     const btn = document.createElement('button');
@@ -97,17 +175,14 @@
                 });
             }
 
-            if (fontOptionsEl) {
-                Object.entries(FONTS).forEach(([id, font]) => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'font-btn';
-                    btn.dataset.fontId = id;
-                    btn.textContent = font.label;
-                    btn.style.fontFamily = font.family;
-                    btn.addEventListener('click', () => Store.setFont(id));
-                    fontOptionsEl.appendChild(btn);
+            if (worldTzSelect) {
+                WORLD_ZONES.forEach((z) => {
+                    const opt = document.createElement('option');
+                    opt.value = z.id;
+                    opt.textContent = z.label;
+                    worldTzSelect.appendChild(opt);
                 });
+                worldTzSelect.addEventListener('change', (e) => Store.setWorldTz(e.target.value));
             }
 
             Store.subscribe(renderDrawerControls);
@@ -124,21 +199,29 @@
 
             if (openPickerSidebarBtn) {
                 openPickerSidebarBtn.addEventListener('click', () => {
+                    requestNotificationPermission();
                     closeDrawer();
                     Picker.open();
                 });
             }
 
-            if (resetCountdownSidebarBtn) {
-                resetCountdownSidebarBtn.addEventListener('click', () => {
-                    Store.clearCountdowns();
+            if (focusPomodoroBtn) {
+                focusPomodoroBtn.addEventListener('click', () => {
+                    requestNotificationPermission();
+                    Store.startPomodoro();
+                    closeDrawer();
                 });
+            }
+
+            if (resetCountdownSidebarBtn) {
+                resetCountdownSidebarBtn.addEventListener('click', () => Store.clearCountdowns());
             }
 
             sidebarPresetBtns.forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const mins = Number(btn.dataset.sidebarPreset);
                     if (!Number.isFinite(mins)) return;
+                    requestNotificationPermission();
                     Store.addCountdown(Date.now() + mins * 60 * 1000);
                     closeDrawer();
                 });
@@ -148,6 +231,13 @@
             if (format24Btn) format24Btn.addEventListener('click', () => Store.set24Hour(true));
             if (customAccentInput) customAccentInput.addEventListener('input', (e) => Store.setAccent(e.target.value));
             if (customBgInput) customBgInput.addEventListener('input', (e) => Store.setBg(e.target.value));
+            if (brightnessRange) brightnessRange.addEventListener('input', (e) => Store.setBrightness(e.target.value));
+            if (soundToggleBtn) soundToggleBtn.addEventListener('click', () => Store.toggleSound());
+            if (wakeLockToggleBtn) wakeLockToggleBtn.addEventListener('click', () => Store.toggleWakeLock());
+
+            if (swStartBtn) swStartBtn.addEventListener('click', () => Store.toggleStopwatchRun());
+            if (swResetBtn) swResetBtn.addEventListener('click', () => Store.resetStopwatch());
+            if (swExitBtn) swExitBtn.addEventListener('click', () => Store.exitStopwatch());
 
             // =========================================================
             // Fullscreen Controller (macOS WKWebView + HTML5)
@@ -181,7 +271,7 @@
             }
 
             // =========================================================
-            // Auto-Hiding Top-Left Settings Icon
+            // Auto-Hiding Top-Right Settings Icon
             // =========================================================
             let idleTimer = null;
             function wakeTrigger() {

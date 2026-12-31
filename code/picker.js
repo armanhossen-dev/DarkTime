@@ -33,6 +33,7 @@
             const resetBtn = document.getElementById('resetBtn');
             const cancelBtn = document.getElementById('cancelBtn');
             const okBtn = document.getElementById('okBtn');
+            const pickerLabelInput = document.getElementById('pickerLabel');
             const presetBtns = document.querySelectorAll('[data-preset-mins]');
 
             let isOpen = false;
@@ -161,6 +162,7 @@
 
                 pickerMode = 'hour';
                 setInputMode('dial');
+                if (pickerLabelInput) pickerLabelInput.value = '';
                 resetBtn.classList.toggle('hidden', countdowns.length === 0);
 
                 syncUI();
@@ -208,7 +210,8 @@
                 btn.addEventListener('click', () => {
                     const mins = Number(btn.dataset.presetMins);
                     if (!Number.isFinite(mins)) return;
-                    Store.addCountdown(Date.now() + mins * 60 * 1000);
+                    const label = pickerLabelInput ? pickerLabelInput.value : '';
+                    Store.addCountdown(Date.now() + mins * 60 * 1000, label);
                     close();
                 });
             });
@@ -263,7 +266,8 @@
                     selectedHour = Math.min(12, Math.max(1, parseInt(kbHour.value, 10) || 12));
                     selectedMinute = Math.min(59, Math.max(0, parseInt(kbMinute.value, 10) || 0));
                 }
-                Store.addCountdown(computeTargetDate().getTime());
+                const label = pickerLabelInput ? pickerLabelInput.value : '';
+                Store.addCountdown(computeTargetDate().getTime(), label);
                 close();
             });
 

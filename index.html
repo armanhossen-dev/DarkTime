@@ -22,6 +22,7 @@
 
         <!-- Primary Chronometer Stage -->
         <div class="container">
+            <div class="countdown-label hidden" id="countdownLabel"></div>
             <div class="clock" id="clockDisplay">
                 <span id="hr" data-ampm="AM">00</span>
                 <span class="dot" aria-hidden="true">:</span>
@@ -35,8 +36,11 @@
             </div>
         </div>
 
-        <!-- Secondary Real-Time Clock (Visible in Countdown Mode) -->
+        <!-- Secondary Real-Time Clock (Visible in Countdown / Stopwatch Mode) -->
         <div class="real-time hidden" id="realTime" aria-label="Current time"></div>
+
+        <!-- Secondary World Timezone (Visible in Live Clock Mode) -->
+        <div class="world-time hidden" id="worldTime" aria-label="World time"></div>
 
         <!-- Additional Future Countdowns (Left & Right Sides) -->
         <div class="side-countdowns side-left hidden" id="sideLeft" aria-label="Upcoming countdowns"></div>
@@ -63,7 +67,10 @@
                 <!-- Reverse Countdown Section -->
                 <section class="sidebar-section">
                     <div class="section-label">REVERSE COUNTDOWN</div>
-                    <button type="button" class="sidebar-primary-btn" id="openPickerSidebarBtn">+ Add Target Time</button>
+                    <div class="sidebar-btn-row">
+                        <button type="button" class="sidebar-primary-btn" id="openPickerSidebarBtn">+ Add Target</button>
+                        <button type="button" class="sidebar-secondary-btn" id="focusPomodoroBtn" title="25m Focus + 5m Break">Focus 25/5</button>
+                    </div>
                     <div class="preset-row">
                         <button type="button" class="preset-chip" data-sidebar-preset="15">+15m</button>
                         <button type="button" class="preset-chip" data-sidebar-preset="30">+30m</button>
@@ -74,13 +81,33 @@
                     <button type="button" class="sidebar-secondary-btn hidden" id="resetCountdownSidebarBtn">Clear All Countdowns</button>
                 </section>
 
-                <!-- Time Format & Screen -->
+                <!-- Stopwatch Section -->
                 <section class="sidebar-section">
-                    <div class="section-label">DISPLAY</div>
+                    <div class="section-label">STOPWATCH</div>
+                    <div class="sidebar-btn-row">
+                        <button type="button" class="sidebar-secondary-btn" id="swStartBtn">Start Stopwatch</button>
+                        <button type="button" class="sidebar-secondary-btn hidden" id="swResetBtn">Reset</button>
+                    </div>
+                    <button type="button" class="sidebar-secondary-btn hidden" id="swExitBtn">Return to Clock</button>
+                </section>
+
+                <!-- Display & Smart Controls -->
+                <section class="sidebar-section">
+                    <div class="section-label">DISPLAY &amp; SMART</div>
                     <div class="segmented-control">
                         <button type="button" class="seg-btn active" id="format12Btn">12H</button>
                         <button type="button" class="seg-btn" id="format24Btn">24H</button>
                     </div>
+                    <div class="slider-row">
+                        <span class="slider-label">Brightness</span>
+                        <input type="range" id="brightnessRange" min="20" max="100" value="100" aria-label="Brightness">
+                        <span class="slider-value" id="brightnessValue">100%</span>
+                    </div>
+                    <div class="sidebar-btn-row">
+                        <button type="button" class="sidebar-toggle-btn active" id="soundToggleBtn">Sound: ON</button>
+                        <button type="button" class="sidebar-toggle-btn active" id="wakeLockToggleBtn">Awake: ON</button>
+                    </div>
+                    <select class="sidebar-select" id="worldTzSelect" aria-label="Secondary world timezone"></select>
                     <button type="button" class="sidebar-secondary-btn" id="fullscreenSidebarBtn">Toggle Fullscreen</button>
                 </section>
 
@@ -136,6 +163,8 @@
                 <span class="picker-title" id="pickerTitle">TARGET TIME</span>
                 <span class="picker-subtitle" id="pickerSubtitle">1h 0m left</span>
             </div>
+
+            <input type="text" class="picker-label-input" id="pickerLabel" maxlength="24" placeholder="Label (optional, e.g. Standup)" aria-label="Countdown label">
 
             <div class="preset-row" role="group" aria-label="Quick countdown presets">
                 <button type="button" class="preset-chip" data-preset-mins="15">+15m</button>

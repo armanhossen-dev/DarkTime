@@ -2,6 +2,7 @@
     'use strict';
 
     const DAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    const PIXEL_OFFSETS = [[0, 0], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 
     function pad2(n) {
         return String(n).padStart(2, '0');
@@ -50,18 +51,44 @@
         return `${pad2(hrs)}:${pad2(mins)}:${pad2(secs)}`;
     }
 
+    function formatWorldTime(now, tz, is24Hour) {
+        try {
+            return new Intl.DateTimeFormat('en-US', {
+                timeZone: tz,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: !is24Hour
+            }).format(now);
+        } catch {
+            return '';
+        }
+    }
+
+    function sendNotification(title, body) {
+        if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+        try {
+            new Notification(title, { body, icon: 'img/clock.png' });
+        } catch {
+            // Ignore notification errors
+        }
+    }
+
     window.DarkTime = window.DarkTime || {};
     window.DarkTime.Clock = {
         init() {
-            const { Store, FONTS, Audio } = window.DarkTime;
+            const { Store, FONTS, WORLD_ZONES, Audio } = window.DarkTime;
 
+            const containerEl = document.querySelector('.container');
             const clockDisplay = document.getElementById('clockDisplay');
+            const countdownLabelEl = document.getElementById('countdownLabel');
             const hrEl = document.getElementById('hr');
             const minEl = document.getElementById('min');
             const secEl = document.getElementById('sec');
             const dateDisplay = document.getElementById('dateDisplay');
             const dayDisplay = document.getElementById('dayDisplay');
             const realTimeEl = document.getElementById('realTime');
+            const worldTimeEl = document.getElementById('worldTime');
             const statusTextEl = document.getElementById('sidebarStatusText');
             const statusDotEl = document.getElementById('sidebarStatusDot');
             const progressTrack = document.getElementById('horizonTrack');
@@ -71,12 +98,15 @@
             const sideRightEl = document.getElementById('sideRight');
             const sidebarListEl = document.getElementById('sidebarCountdownList');
 
+            let pixelIdx = 0;
+
             function applyTheme(state) {
                 const root = document.documentElement.style;
                 root.setProperty('--bg', state.bgHex);
                 root.setProperty('--accent', state.accentHex);
                 root.setProperty('--accent-dim', hexToRgba(state.accentHex, 0.45));
                 root.setProperty('--accent-glow', hexToRgba(state.accentHex, 0.16));
+                root.setProperty('--clock-opacity', String(state.brightness / 100));
                 const fontObj = FONTS[state.fontId] || FONTS.azeret;
                 root.setProperty('--clock-font', fontObj.family);
             }
@@ -86,11 +116,12 @@
                 if (items.length === 0) {
                     container.classList.add('hidden');
                     container.innerHTML = '';
+                    container.dataset.sig = '';
                     return;
                 }
                 container.classList.remove('hidden');
 
-                const signature = items.map((c) => c.id).join('|');
+                const signature = items.map((c) => `${c.id}:${c.label}`).join('|');
                 if (container.dataset.sig !== signature) {
                     container.dataset.sig = signature;
                     container.innerHTML = '';
@@ -98,6 +129,13 @@
                         const card = document.createElement('div');
                         card.className = 'side-card';
                         card.dataset.id = c.id;
+
+                        if (c.label) {
+                            const lblEl = document.createElement('div');
+                            lblEl.className = 'side-label';
+                            lblEl.textContent = c.label;
+                            card.appendChild(lblEl);
+                        }
 
                         const timeEl = document.createElement('div');
                         timeEl.className = 'side-time';
@@ -141,7 +179,7 @@
                 }
                 sidebarListEl.classList.remove('hidden');
 
-                const signature = countdowns.map((c) => c.id).join('|');
+                const signature = countdowns.map((c) => `${c.id}:${c.label}`).join('|');
                 if (sidebarListEl.dataset.sig !== signature) {
                     sidebarListEl.dataset.sig = signature;
                     sidebarListEl.innerHTML = '';
@@ -179,7 +217,8 @@
                     const row = rows[idx];
                     if (!row) return;
                     const diff = Math.max(0, c.targetTimestamp - nowMs);
-                    row.querySelector('.sidebar-cd-target').textContent = formatTargetBadge(c.targetTimestamp, is24Hour);
+                    const prefix = c.label ? `${c.label} · ` : '';
+                    row.querySelector('.sidebar-cd-target').textContent = `${prefix}${formatTargetBadge(c.targetTimestamp, is24Hour)}`;
                     row.querySelector('.sidebar-cd-rem').textContent = diff === 0 ? 'DONE' : formatRemainingHMS(diff);
                 });
             }
@@ -192,15 +231,18 @@
                 setDigit(dateDisplay, `${pad2(now.getDate())} . ${pad2(now.getMonth() + 1)} . ${now.getFullYear()}`);
                 setDigit(dayDisplay, DAYS[now.getDay()]);
 
-                // Play finish chime for any newly expired countdown
+                // Handle finished countdowns (chime, notification, Pomodoro auto-chain)
                 state.countdowns.forEach((c) => {
                     if (c.targetTimestamp <= nowMs && !c.chimePlayed) {
                         Store.markChimePlayed(c.id);
-                        Audio.playFinishChime();
+                        if (state.soundEnabled) Audio.playFinishChime();
+                        sendNotification('DarkTime', c.label ? `${c.label} completed` : 'Countdown completed');
+                        if (c.focusPhase === 'focus') {
+                            Store.addCountdown(nowMs + 5 * 60 * 1000, 'BREAK 5M', 'break');
+                        }
                     }
                 });
 
-                // If there are upcoming future countdowns, prune already-finished ones so next closest promotes to center
                 Store.pruneExpired(nowMs);
 
                 const countdowns = state.countdowns;
@@ -214,7 +256,42 @@
                     resetCountdownSidebarBtn.classList.toggle('hidden', countdowns.length === 0);
                 }
 
-                if (primary) {
+                // Mode 1: Stopwatch
+                if (state.stopwatch.active) {
+                    const sw = state.stopwatch;
+                    const totalMs = sw.elapsedMs + (sw.running && sw.startedAt ? nowMs - sw.startedAt : 0);
+                    const totalSeconds = Math.floor(totalMs / 1000);
+                    const hrs = Math.floor(totalSeconds / 3600);
+                    const mins = Math.floor((totalSeconds % 3600) / 60);
+                    const secs = totalSeconds % 60;
+
+                    setDigit(hrEl, pad2(hrs));
+                    setDigit(minEl, pad2(mins));
+                    setDigit(secEl, pad2(secs));
+                    hrEl.setAttribute('data-ampm', '');
+
+                    if (countdownLabelEl) {
+                        countdownLabelEl.textContent = sw.running ? 'STOPWATCH · RUNNING' : 'STOPWATCH · PAUSED';
+                        countdownLabelEl.classList.remove('hidden');
+                    }
+
+                    const rt = formatClockParts(now, state.is24Hour);
+                    realTimeEl.textContent = rt.text;
+                    realTimeEl.setAttribute('data-ampm', rt.period);
+                    realTimeEl.classList.remove('hidden');
+                    if (worldTimeEl) worldTimeEl.classList.add('hidden');
+
+                    clockDisplay.classList.remove('finished');
+                    if (progressTrack) progressTrack.classList.add('hidden');
+                    if (statusTextEl) setDigit(statusTextEl, 'STOPWATCH');
+                    if (statusDotEl) {
+                        statusDotEl.classList.toggle('active', sw.running);
+                        statusDotEl.classList.remove('alert');
+                    }
+                    renderSideColumn(sideLeftEl, [], nowMs, state.is24Hour);
+                    renderSideColumn(sideRightEl, [], nowMs, state.is24Hour);
+                } else if (primary) {
+                    // Mode 2: Reverse Countdown
                     const diffMs = Math.max(0, primary.targetTimestamp - nowMs);
                     const totalSeconds = Math.ceil(diffMs / 1000);
                     const hrs = Math.floor(totalSeconds / 3600);
@@ -226,10 +303,20 @@
                     setDigit(secEl, pad2(secs));
                     hrEl.setAttribute('data-ampm', '');
 
+                    if (countdownLabelEl) {
+                        if (primary.label) {
+                            countdownLabelEl.textContent = primary.label;
+                            countdownLabelEl.classList.remove('hidden');
+                        } else {
+                            countdownLabelEl.classList.add('hidden');
+                        }
+                    }
+
                     const rt = formatClockParts(now, state.is24Hour);
                     realTimeEl.textContent = rt.text;
                     realTimeEl.setAttribute('data-ampm', rt.period);
                     realTimeEl.classList.remove('hidden');
+                    if (worldTimeEl) worldTimeEl.classList.add('hidden');
 
                     const isFinished = diffMs === 0;
                     clockDisplay.classList.toggle('finished', isFinished);
@@ -251,12 +338,12 @@
                         progressFill.style.transform = `scaleX(${remainingRatio})`;
                     }
 
-                    // Split remaining future countdowns across left & right sides
                     const leftItems = others.filter((_, idx) => idx % 2 === 0);
                     const rightItems = others.filter((_, idx) => idx % 2 === 1);
                     renderSideColumn(sideLeftEl, leftItems, nowMs, state.is24Hour);
                     renderSideColumn(sideRightEl, rightItems, nowMs, state.is24Hour);
                 } else {
+                    // Mode 3: Live Chronometer
                     const h24 = now.getHours();
                     const period = h24 >= 12 ? 'PM' : 'AM';
                     const displayHour = state.is24Hour ? h24 : (h24 % 12 || 12);
@@ -266,8 +353,20 @@
                     setDigit(secEl, pad2(now.getSeconds()));
                     hrEl.setAttribute('data-ampm', state.is24Hour ? '24H' : period);
 
+                    if (countdownLabelEl) countdownLabelEl.classList.add('hidden');
                     realTimeEl.classList.add('hidden');
                     clockDisplay.classList.remove('finished');
+
+                    if (worldTimeEl) {
+                        if (state.worldTz) {
+                            const zoneMeta = WORLD_ZONES.find((z) => z.id === state.worldTz);
+                            const tzLabel = zoneMeta ? zoneMeta.label.split(' ')[0].toUpperCase() : state.worldTz;
+                            worldTimeEl.textContent = `${tzLabel} · ${formatWorldTime(now, state.worldTz, state.is24Hour)}`;
+                            worldTimeEl.classList.remove('hidden');
+                        } else {
+                            worldTimeEl.classList.add('hidden');
+                        }
+                    }
 
                     if (statusTextEl) setDigit(statusTextEl, 'LIVE CHRONOMETER');
                     if (statusDotEl) statusDotEl.classList.remove('active', 'alert');
@@ -288,6 +387,19 @@
             applyTheme(Store.getState());
             render();
             setInterval(render, 200);
+
+            // Subtle OLED burn-in protection pixel shift every 90s when fullscreen
+            setInterval(() => {
+                if (!containerEl) return;
+                const isFull = document.fullscreenElement || document.webkitFullscreenElement;
+                if (!isFull) {
+                    containerEl.style.transform = '';
+                    return;
+                }
+                pixelIdx = (pixelIdx + 1) % PIXEL_OFFSETS.length;
+                const [dx, dy] = PIXEL_OFFSETS[pixelIdx];
+                containerEl.style.transform = `translate(${dx}px, ${dy}px)`;
+            }, 90000);
         }
     };
 })();
