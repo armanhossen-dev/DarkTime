@@ -1,42 +1,48 @@
-## 🕒 DarkTime | The High-Contrast Digital Lab
+## 🕒 DarkTime | Precision OLED Chronometer
 
-**DarkTime** is a minimalist, industrial-grade digital clock engineered for focus. It strips away visual noise and delivers a high-contrast, deep-black interface purpose-built for developers, creators, and technical workstations — precision timekeeping treated as an instrument, not a widget.
+**DarkTime** is a minimalist, OLED-optimized digital clock, reverse countdown, and desk focus instrument engineered for zero-distraction workstations. Built with zero frameworks and zero build steps.
 
 ![License](https://img.shields.io/badge/license-MIT-white?style=for-the-badge)
 [![Live](https://img.shields.io/badge/Live-darktime.vercel.app-000000?style=for-the-badge)](https://darktime.vercel.app/)
 [![Latest Release](https://img.shields.io/github/v/release/armanhossen-dev/DarkTime?label=Latest%20Release&style=for-the-badge)](https://github.com/armanhossen-dev/DarkTime/releases/latest)
 
-## What's New in v5 ?
+## What's New in v6.0
 
 | Feature | Description |
 | :---: | :---: |
-| **Double-Tap Immersion** | Double-click anywhere to trigger true fullscreen mode for a distraction-free session. |
-| **Industrial Typography** | Integrated **JetBrains Mono** for a high-precision monospace aesthetic with perfect character alignment. |
-| **Dynamic Feedback** | Glassmorphism toast notifications with backdrop blur and subtle motion for interaction feedback. |
-| **Zero-Distraction UI** | Responsive "Hidden Dot" logic on mobile portrait views to preserve a clean vertical stack. |
+| **Multi-Target Reverse Countdown** | Queue multiple countdowns with one-line notes; the closest target stays centered while upcoming targets flank the left and right sides. |
+| **5s Auto-Redirect & Ended Banner** | After a countdown finishes and chimes, DarkTime returns to live time after 5 seconds and shows the ended time + note at top center. |
+| **Right-Side Control Drawer** | Right-click anywhere, long-press, press `S`, or click the top-right gear icon to access all controls without cluttering the screen. |
+| **Focus 25/5 & Stopwatch** | Built-in Pomodoro `25m / 5m` auto-chaining focus sessions and a full-screen elapsed stopwatch mode. |
+| **Smart OLED Hardware Care** | Screen Wake Lock (`navigator.wakeLock`), `90s` subtle pixel-shift burn-in protection, and a `20%–100%` brightness dimmer. |
+| **Custom Colors & World Clock** | 7 digit colors + 3 background presets (plus custom hex pickers), `12H/24H` toggle, and an optional secondary world timezone. |
 
 ---
 
 ## 🚀 Core Features
 
-- **Precision Tracking** — Real-time 1:1 synchronization with local system hardware.
-- **OLED Optimized** — Deep black architecture (`#000000`) that reduces power consumption and eye strain.
-- **Fluid Responsiveness** — Adaptive scaling via CSS `clamp()` and `vw` units, from 4K monitors to mobile portrait.
-- **Offline First** — Zero external dependencies; runs entirely on-device with local JavaScript.
+- **Precision Tracking** — Real-time synchronization with local system hardware and `Azeret Mono` tabular numerals.
+- **OLED Optimized** — Pure black (`#000000`) default canvas with zero background glow.
+- **Shareable Countdowns** — Open `?until=HH:MM&label=Standup` to launch directly into a labeled countdown.
+- **Offline First** — Zero external dependencies; runs entirely on-device with `localStorage` persistence.
 
 ---
 
 ## 🖼️ UI Evolution
 
-### 🏆 Current — DarkTime v5.0
-> High-contrast, industrial typography, and fullscreen interaction.
+### 🏆 Current — DarkTime v6.0
+> Pure OLED canvas, right-side settings drawer, multi-countdowns, and smart desk controls.
+
+![DarkTime v6.0](https://raw.githubusercontent.com/armanhossen-dev/DarkTime/refs/heads/main/img/v.6.0.jpg)
+
+<details>
+<summary>🔄 Version History</summary>
+
+**DarkTime v5.0** — High-contrast JetBrains Mono, fullscreen double-tap, and portrait stack.
 
 | Web View | Tab View | Mobile View |
 | :---: | :---: | :---: |
 | ![Web](https://raw.githubusercontent.com/armanhossen-dev/DarkTime/refs/heads/main/img/v.5.0.png) | ![Tab](https://raw.githubusercontent.com/armanhossen-dev/DarkTime/refs/heads/main/img/v.5.1.png) | ![Mobile](https://raw.githubusercontent.com/armanhossen-dev/DarkTime/refs/heads/main/img/v.5.2.png) |
-
-<details>
-<summary>🔄 Version History</summary>
 
 **DarkTime v4.0** — Introduced monospaced fonts and the glassmorphism toast.
 ![v4.0](https://raw.githubusercontent.com/armanhossen-dev/DarkTime/refs/heads/main/img/Screenshot2026.png)
@@ -63,8 +69,10 @@ No frameworks. No build step. No dependencies.
 
 | Action | Result |
 | :--- | :--- |
-| **Double Click** | Toggle fullscreen mode |
-| **Window Resize** | Automatic UI scaling |
+| **Right-Click / Long-Press / `S`** | Open right-side settings & countdown drawer |
+| **Double-Click / Double-Tap / `F`** | Toggle fullscreen mode |
+| **`C`** | Open time picker modal |
+| **`Esc`** | Close drawer or picker modal |
 
 ---
 
@@ -85,7 +93,3 @@ Open source and built as part of an ongoing dev journey. Issues, stars ⭐, and 
 ---
 
 <p align="center">Developed with ❤️ by <strong>Md. Arman Hossen Ripon</strong></p>
-
-<!---
-npx cap copy android
---->
