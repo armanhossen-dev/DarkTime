@@ -394,7 +394,7 @@
                         }
                     }
 
-                    if (statusTextEl) setDigit(statusTextEl, 'LIVE CHRONOMETER');
+                    if (statusTextEl) setDigit(statusTextEl, 'DARKTIME');
                     if (statusDotEl) statusDotEl.classList.remove('active', 'alert');
                     if (progressTrack) progressTrack.classList.add('hidden');
 
