@@ -9,7 +9,7 @@
 ## What's New in v6.0
 
 | Feature | Description |
-| :---: | :---: |
+| :--- | :--- |
 | **Multi-Target Reverse Countdown** | Queue multiple countdowns with one-line notes; the closest target stays centered while upcoming targets flank the left and right sides. |
 | **5s Auto-Redirect & Ended Banner** | After a countdown finishes and chimes, DarkTime returns to live time after 5 seconds and shows the ended time + note at top center. |
 | **Right-Side Control Drawer** | Right-click anywhere, long-press, press `S`, or click the top-right gear icon to access all controls without cluttering the screen. |
