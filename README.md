@@ -103,8 +103,4 @@ Download pre-built binaries from [**Latest Release (v6.0)**](https://github.com/
 
 ## 🤝 Contributing
 
-Open source and built as part of an ongoing dev journey. Issues, stars ⭐, and forks 🍴 are always welcome.
-
----
-
-<p align="center">Developed with ❤️ by <strong>Md. Arman Hossen Ripon</strong></p>
+Open source and built as part of an ongoing dev journey. Issues, stars ⭐, and forks 🍴 are always welcome.    
