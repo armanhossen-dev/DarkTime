@@ -16,6 +16,7 @@
 | **Focus 25/5 & Stopwatch** | Built-in Pomodoro `25m / 5m` auto-chaining focus sessions and a full-screen elapsed stopwatch mode. |
 | **Smart OLED Hardware Care** | Screen Wake Lock (`navigator.wakeLock`), `90s` subtle pixel-shift burn-in protection, and a `20%–100%` brightness dimmer. |
 | **Custom Colors & World Clock** | 7 digit colors + 3 background presets (plus custom hex pickers), `12H/24H` toggle, and an optional secondary world timezone. |
+| **Sidebar Month Calendar** | Built-in monthly calendar inside the right sidebar with month navigation and active-day highlighting. |
 
 ---
 
@@ -31,7 +32,7 @@
 ## 🖼️ UI Evolution
 
 ### 🏆 Current — DarkTime v6.0
-> Pure OLED canvas, right-side settings drawer, multi-countdowns, and smart desk controls.
+> Pure OLED canvas, right-side settings drawer, multi-countdowns, calendar, and smart desk controls.
 
 ![DarkTime v6.0](https://raw.githubusercontent.com/armanhossen-dev/DarkTime/refs/heads/main/img/v.6.0.jpg)
 
@@ -41,7 +42,7 @@
 **DarkTime v5.0** — High-contrast JetBrains Mono, fullscreen double-tap, and portrait stack.
 
 | Web View | Tab View | Mobile View |
-| :---: | :---: | :---: |
+| :--- | :--- | :--- |
 | ![Web](https://raw.githubusercontent.com/armanhossen-dev/DarkTime/refs/heads/main/img/v.5.0.png) | ![Tab](https://raw.githubusercontent.com/armanhossen-dev/DarkTime/refs/heads/main/img/v.5.1.png) | ![Mobile](https://raw.githubusercontent.com/armanhossen-dev/DarkTime/refs/heads/main/img/v.5.2.png) |
 
 **DarkTime v4.0** — Introduced monospaced fonts and the glassmorphism toast.
@@ -69,7 +70,7 @@ No frameworks. No build step. No dependencies.
 
 | Action | Result |
 | :--- | :--- |
-| **Right-Click / Long-Press / `S`** | Open right-side settings & countdown drawer |
+| **Right-Click / Long-Press / `S`** | Open right-side settings, calendar & countdown drawer |
 | **Double-Click / Double-Tap / `F`** | Toggle fullscreen mode |
 | **`C`** | Open time picker modal |
 | **`Esc`** | Close drawer or picker modal |
@@ -78,13 +79,27 @@ No frameworks. No build step. No dependencies.
 
 ## 📦 Getting Started
 
+### Web (Zero Install)
 ```bash
 git clone https://github.com/armanhossen-dev/DarkTime.git
 cd DarkTime
 open index.html
 ```
-
 No build tools, no `npm install` — just open it in a browser.
+
+### Desktop Installers
+Download pre-built binaries from [**Latest Release (v6.0)**](https://github.com/armanhossen-dev/DarkTime/releases/latest):
+- **macOS (Apple Silicon):** `DarkTime-v6.0.dmg`
+- **Windows (x64 Portable):** `DarkTime-v6.0-Portable.exe`
+- **Windows (x64 Installer):** `DarkTime-v6.0-Setup.exe`
+
+> [!NOTE]
+> **macOS Gatekeeper Notice:** `DarkTime.app` is ad-hoc signed without paid Apple Developer notarization, so browsers tag the downloaded `.dmg` with `com.apple.quarantine` and macOS may display *"unidentified developer"* or *"is damaged and can't be opened"*.
+>
+> After dragging `DarkTime.app` into `/Applications`, open it via **System Settings → Privacy & Security → Open Anyway**, or clear the quarantine flag in Terminal:
+> ```bash
+> xattr -cr /Applications/DarkTime.app
+> ```
 
 ## 🤝 Contributing
 
