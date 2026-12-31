@@ -193,10 +193,54 @@ body {
 }
 
 .sidebar-body {
-    padding: 1.15rem 1.25rem 2rem;
+    flex: 1;
+    padding: 1.15rem 1.25rem 1.5rem;
     display: flex;
     flex-direction: column;
     gap: 1.35rem;
+}
+
+.sidebar-footer {
+    padding: 0.9rem 1.25rem 1.25rem;
+    border-top: 1px solid var(--border-subtle);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.sidebar-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    height: 34px;
+    padding: 0 0.6rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-hairline);
+    background: var(--surface-elevated);
+    color: rgba(255, 255, 255, 0.78);
+    text-decoration: none;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.sidebar-link svg {
+    flex-shrink: 0;
+}
+
+.sidebar-link span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar-link:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(255, 255, 255, 0.06);
 }
 
 .sidebar-section {
